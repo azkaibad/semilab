@@ -22,7 +22,7 @@ export function ChapterMarker({ slug, number }: { slug: string; number: number }
 
   if (status === "selesai") {
     return (
-      <span className="grid size-9 shrink-0 place-items-center rounded-full bg-ok text-on-accent">
+      <span className="grid size-9 shrink-0 place-items-center rounded-full bg-part text-bg">
         <svg aria-hidden viewBox="0 0 16 16" className="size-4">
           <path d="M3 8.5 6.5 12 13 4.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
         </svg>
@@ -45,11 +45,11 @@ export function ChapterMarker({ slug, number }: { slug: string; number: number }
             strokeWidth="2.5"
             strokeLinecap="round"
             strokeDasharray={`${Math.max(read, 0.04) * length} ${length}`}
-            className="stroke-accent"
+            className="stroke-part"
           />
         )}
       </svg>
-      <span className={`text-sm font-semibold tabular-nums ${status === "dibaca" ? "text-accent" : "text-muted"}`}>
+      <span className={`text-sm font-semibold tabular-nums ${status === "dibaca" ? "text-part" : "text-muted"}`}>
         {number}
       </span>
       <span className="sr-only">{label}</span>
@@ -71,7 +71,7 @@ export function PartProgress({ slugs }: { slugs: string[] }) {
         {done} dari {slugs.length} bab selesai
       </p>
       <div aria-hidden className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-line">
-        <div className="h-full rounded-full bg-ok" style={{ width: `${(done / slugs.length) * 100}%` }} />
+        <div className="h-full rounded-full bg-part" style={{ width: `${(done / slugs.length) * 100}%` }} />
       </div>
     </div>
   );
@@ -93,10 +93,10 @@ export function ContinueCard({ chapters }: { chapters: ChapterRef[] }) {
   return (
     <section
       aria-labelledby="lanjutkan"
-      className="mb-4 flex flex-col gap-4 rounded-2xl border border-accent bg-accent-soft p-5 sm:flex-row sm:items-center sm:justify-between"
+      className="flex flex-col gap-4 rounded-2xl border border-accent bg-accent-soft p-5 sm:flex-row sm:items-center sm:justify-between"
     >
       <div>
-        <h2 id="lanjutkan" className="text-xs font-semibold uppercase tracking-wide text-accent">
+        <h2 id="lanjutkan" className="text-sm font-semibold text-accent">
           {target.next ? "Bab berikutnya" : "Lanjutkan belajar"}
         </h2>
         <p className="mt-1 text-lg font-semibold">

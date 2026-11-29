@@ -53,7 +53,6 @@ export default function GlossaryPage() {
   return (
     <div className="mx-auto w-full max-w-3xl px-4 pb-20 pt-8 sm:px-6">
       <header>
-        <p className="text-sm font-semibold uppercase tracking-wide text-accent">Rujukan</p>
         <h1 className="mt-2 text-4xl font-semibold tracking-tight">Glosarium</h1>
         <p className="mt-3 text-lg text-muted">
           {items.length} istilah dari seluruh bab. Setiap istilah ditampilkan

@@ -36,7 +36,7 @@ export function Callout({
   const style = CALLOUT_STYLES[kind];
   return (
     <aside className={`my-6 rounded-xl border-l-4 px-4 py-3 ${style.className}`}>
-      <p className="text-xs font-semibold uppercase tracking-wide text-muted">
+      <p className="text-sm font-semibold text-muted">
         {style.label}
       </p>
       <div className="mt-1 [&>p]:my-1">{children}</div>

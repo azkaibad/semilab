@@ -64,7 +64,7 @@ export function MobileMenu() {
         <nav
           id="menu-ponsel"
           aria-label="Menu"
-          className="absolute inset-x-0 top-full border-b border-line bg-bg px-4 pb-4 pt-2 shadow-lg"
+          className="menu-sheet absolute inset-x-0 top-full border-b border-line bg-bg px-4 pb-4 pt-2 shadow-lg"
         >
           <ul className="grid gap-1">
             {LINKS.map((link) => {

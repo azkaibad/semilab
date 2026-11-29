@@ -8,6 +8,7 @@ import {
   TocSidebar,
   type TocItem,
 } from "@/components/ui/ChapterNav";
+import { PartIcon } from "@/components/ui/PartIcon";
 import { Quiz } from "@/components/ui/Quiz";
 import { loadChapter } from "@/content";
 import { chapterSections } from "@/lib/content-index";
@@ -55,7 +56,7 @@ export default async function ChapterPage({
   ];
 
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 pb-20 pt-8 sm:px-6 xl:grid xl:max-w-6xl xl:grid-cols-[minmax(0,48rem)_13rem] xl:justify-center xl:gap-14">
+    <div data-part={part?.id} className="mx-auto w-full max-w-3xl px-4 pb-20 pt-8 sm:px-6 xl:grid xl:max-w-6xl xl:grid-cols-[minmax(0,48rem)_13rem] xl:justify-center xl:gap-14">
       <ChapterTracker slug={slug} items={toc} />
       <ReadingBar />
       <article id="isi-bab" className="min-w-0">
@@ -63,14 +64,24 @@ export default async function ChapterPage({
           <Link href="/#kurikulum" className="hover:text-ink">
             Daftar bab
           </Link>
-          {part && ` / Bagian ${part.id}: ${part.title}`}
+          {part && (
+            <>
+              {" / "}
+              <Link href={`/#bagian-${part.id}`} className="hover:text-ink">
+                Bagian {part.id}: {part.title}
+              </Link>
+            </>
+          )}
         </p>
 
         <header className="mt-6">
-          <p className="text-sm font-semibold uppercase tracking-wide text-accent">
-            Bab {chapter.number} · sekitar {chapter.minutes} menit
-          </p>
-          <h1 className="mt-2 text-4xl font-semibold tracking-tight text-balance">
+          <div className="flex items-center gap-3">
+            {part && <PartIcon id={part.id} size="sm" />}
+            <p className="text-sm font-semibold text-part">
+              Bab {chapter.number} dari {chapters.length}, sekitar {chapter.minutes} menit
+            </p>
+          </div>
+          <h1 className="mt-3 text-4xl font-semibold tracking-[-0.03em] sm:text-5xl">
             {chapter.title}
           </h1>
           <p className="mt-3 text-lg text-muted">{chapter.summary}</p>
@@ -79,7 +90,7 @@ export default async function ChapterPage({
         <TocDisclosure items={toc} />
 
         <div className="mt-4 rounded-2xl border border-line bg-surface p-5">
-          <h2 className="text-sm font-semibold uppercase tracking-wide text-muted">
+          <h2 className="font-semibold">
             Setelah bab ini kamu bisa
           </h2>
           <ul className="mt-3 list-disc space-y-1.5 pl-5">
@@ -100,7 +111,12 @@ export default async function ChapterPage({
             Kuis
           </h2>
           <div className="mt-4">
-            <Quiz slug={slug} questions={questions} />
+            <Quiz
+              slug={slug}
+              number={chapter.number}
+              questions={questions}
+              next={next && { slug: next.slug, number: next.number, title: next.title }}
+            />
           </div>
         </section>
 

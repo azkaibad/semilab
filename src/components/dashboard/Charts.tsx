@@ -15,11 +15,12 @@ function PartPicker({ parts, value, onChange }: { parts: PartRef[]; value: strin
         <button
           key={part.id}
           type="button"
+          data-part={part.id}
           aria-pressed={part.id === value}
           title={part.title}
           onClick={() => onChange(part.id)}
           className={`grid size-8 place-items-center rounded-lg text-xs font-semibold transition-colors ${
-            part.id === value ? "bg-accent text-on-accent" : "text-muted hover:bg-bg hover:text-ink"
+            part.id === value ? "bg-part text-bg" : "text-muted hover:bg-bg hover:text-part"
           }`}
         >
           {part.id}
@@ -52,7 +53,7 @@ export function QuizPerformance({ chapters, parts }: { chapters: ChapterRef[]; p
   const hovered = inPart.find((c) => c.slug === hover);
 
   return (
-    <section aria-labelledby="performa" className="rounded-2xl border border-line bg-surface p-4 sm:p-5">
+    <section aria-labelledby="performa" data-part={partId} className="rounded-2xl border border-line bg-surface p-4 sm:p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 id="performa" className="whitespace-nowrap text-lg font-semibold">
           Performa kuis
@@ -108,7 +109,7 @@ export function QuizPerformance({ chapters, parts }: { chapters: ChapterRef[]; p
               {triedThis && score > 0 ? (
                 <path
                   d={`M${x},${y(0)} V${top + 4} q0,-4 4,-4 h${barWidth - 8} q4,0 4,4 V${y(0)} Z`}
-                  fill="var(--accent)"
+                  fill="var(--part)"
                 />
               ) : (
                 <line x1={x} x2={x + barWidth} y1={y(0) - 1} y2={y(0) - 1} stroke="var(--muted)" strokeWidth="2" strokeDasharray="3 3" />
@@ -138,11 +139,23 @@ export function QuizPerformance({ chapters, parts }: { chapters: ChapterRef[]; p
 
 /* ---------- reading progress: one ring per part ---------- */
 
-function Ring({ fraction, label, sub, href }: { fraction: number; label: string; sub: string; href: string }) {
+function Ring({
+  part,
+  fraction,
+  label,
+  sub,
+  href,
+}: {
+  part: string;
+  fraction: number;
+  label: string;
+  sub: string;
+  href: string;
+}) {
   const r = 26;
   const c = 2 * Math.PI * r;
   return (
-    <Link href={href} className="group flex flex-col items-center rounded-xl p-2 text-center hover:bg-bg">
+    <Link href={href} data-part={part} className="group flex flex-col items-center rounded-xl p-2 text-center hover:bg-bg">
       <svg viewBox="0 0 64 64" className="size-20" role="img" aria-label={`${label}: ${pct(fraction)} persen dibaca`}>
         <circle cx="32" cy="32" r={r} fill="none" stroke="var(--line)" strokeWidth="7" />
         <circle
@@ -150,7 +163,7 @@ function Ring({ fraction, label, sub, href }: { fraction: number; label: string;
           cy="32"
           r={r}
           fill="none"
-          stroke="var(--accent)"
+          stroke="var(--part)"
           strokeWidth="7"
           strokeLinecap="round"
           strokeDasharray={`${c * fraction} ${c}`}
@@ -161,7 +174,7 @@ function Ring({ fraction, label, sub, href }: { fraction: number; label: string;
           {pct(fraction)}%
         </text>
       </svg>
-      <span className="mt-1 text-sm font-medium leading-tight group-hover:text-accent">{label}</span>
+      <span className="mt-1 text-sm font-medium leading-tight group-hover:text-part">{label}</span>
       <span className="text-xs text-muted">{sub}</span>
     </Link>
   );
@@ -183,10 +196,11 @@ export function ReadingRings({ chapters, parts }: { chapters: ChapterRef[]; part
           return (
             <Ring
               key={part.id}
+              part={part.id}
               fraction={read}
               label={`Bagian ${part.id}`}
               sub={`${done}/${inPart.length} bab selesai`}
-              href={`/#kurikulum`}
+              href={`/#bagian-${part.id}`}
             />
           );
         })}

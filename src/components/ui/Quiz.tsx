@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { isComplete, PASS_SCORE } from "@/lib/progress-model";
 import { useHydrated, useProgress } from "@/lib/progress";
@@ -37,7 +38,21 @@ const LETTERS = "ABCDEFGH";
  * After checking, every question shows the right answer and why. Passing
  * (at least PASS_SCORE) marks the chapter as finished.
  */
-export function Quiz({ slug, questions }: { slug: string; questions: QuizQuestion[] }) {
+type ChapterLink = { slug: string; number: number; title: string };
+
+export function Quiz({
+  slug,
+  number,
+  questions,
+  next,
+}: {
+  slug: string;
+  /** Chapter number, for the "Bab N selesai" message. */
+  number: number;
+  questions: QuizQuestion[];
+  /** The following chapter, offered once the quiz is passed. */
+  next?: ChapterLink;
+}) {
   const [attempt, setAttempt] = useState(0);
   const [picked, setPicked] = useState<(number | null)[]>(() => questions.map(() => null));
   const [checked, setChecked] = useState(false);
@@ -140,36 +155,68 @@ export function Quiz({ slug, questions }: { slug: string; questions: QuizQuestio
         );
       })}
 
-      <div
-        aria-live="polite"
-        className={`flex flex-col gap-3 rounded-xl px-4 py-3 text-sm sm:flex-row sm:items-center sm:justify-between ${
-          checked ? (passed ? "bg-ok-soft" : "bg-warm-soft") : "bg-surface"
-        }`}
-      >
-        <p className={checked ? "font-medium" : "text-muted"}>
-          {!checked
-            ? `${answered} dari ${questions.length} soal dijawab. Jawab semua, lalu periksa sekaligus. Bab selesai kalau minimal ${needed} benar.`
-            : passed
-              ? `${correct} dari ${questions.length} benar. Bab ini ditandai selesai.`
-              : `${correct} dari ${questions.length} benar, perlu minimal ${needed}. Baca lagi penjelasan di atas, lalu coba sekali lagi. Urutan pilihannya akan diacak.`}
-        </p>
-        {!checked ? (
-          <button
-            type="button"
-            onClick={check}
-            disabled={answered < questions.length}
-            className="min-h-11 shrink-0 rounded-xl bg-accent px-5 font-medium text-on-accent hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
-          >
-            Periksa jawaban
-          </button>
+      <div aria-live="polite">
+        {checked && passed ? (
+          <div className="flex flex-col gap-4 rounded-2xl border border-part/40 bg-part/10 p-5 sm:flex-row sm:items-center">
+            <span className="quiz-badge grid size-14 shrink-0 place-items-center rounded-full bg-part text-bg">
+              <svg aria-hidden viewBox="0 0 24 24" className="size-7" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
+                <path className="quiz-badge-check" d="M5 12.5 10 17.5 19 7" pathLength={1} />
+              </svg>
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="font-display text-xl font-semibold">Bab {number} selesai</p>
+              <p className="text-sm text-muted">
+                {correct} dari {questions.length} jawaban benar. Progresmu sudah disimpan.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {next && (
+                <Link
+                  href={`/bab/${next.slug}`}
+                  className="inline-flex min-h-11 items-center rounded-xl bg-accent px-5 font-medium text-on-accent hover:opacity-90"
+                >
+                  Lanjut ke Bab {next.number}
+                </Link>
+              )}
+              <button
+                type="button"
+                onClick={retry}
+                className="min-h-11 rounded-xl border border-line bg-surface px-4 font-medium hover:border-accent"
+              >
+                Kerjakan lagi
+              </button>
+            </div>
+          </div>
         ) : (
-          <button
-            type="button"
-            onClick={retry}
-            className="min-h-11 shrink-0 rounded-xl border border-line bg-surface px-5 font-medium hover:border-accent"
+          <div
+            className={`flex flex-col gap-3 rounded-xl px-4 py-3 text-sm sm:flex-row sm:items-center sm:justify-between ${
+              checked ? "bg-warm-soft" : "bg-surface"
+            }`}
           >
-            Coba lagi
-          </button>
+            <p className={checked ? "font-medium" : "text-muted"}>
+              {!checked
+                ? `${answered} dari ${questions.length} soal dijawab. Jawab semua, lalu periksa sekaligus. Bab selesai kalau minimal ${needed} benar.`
+                : `${correct} dari ${questions.length} benar, perlu minimal ${needed}. Baca lagi penjelasan di atas, lalu coba sekali lagi. Urutan pilihannya akan diacak.`}
+            </p>
+            {!checked ? (
+              <button
+                type="button"
+                onClick={check}
+                disabled={answered < questions.length}
+                className="min-h-11 shrink-0 rounded-xl bg-accent px-5 font-medium text-on-accent hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                Periksa jawaban
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={retry}
+                className="min-h-11 shrink-0 rounded-xl border border-line bg-surface px-5 font-medium hover:border-accent"
+              >
+                Coba lagi
+              </button>
+            )}
+          </div>
         )}
       </div>
     </div>

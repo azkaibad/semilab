@@ -74,7 +74,7 @@ export function ReadingBar() {
   return (
     <div aria-hidden className="pointer-events-none fixed inset-x-0 top-14 z-20 h-0.5">
       <div
-        className="h-full origin-left bg-accent transition-transform duration-150 ease-out motion-reduce:transition-none"
+        className="h-full origin-left bg-part transition-transform duration-150 ease-out motion-reduce:transition-none"
         style={{ transform: `scaleX(${fraction})` }}
       />
     </div>
@@ -94,7 +94,7 @@ function TocList({ items }: { items: TocItem[] }) {
               aria-current={current ? "location" : undefined}
               className={`-ml-px block border-l-2 py-1.5 pl-3 pr-2 leading-snug transition-colors ${
                 current
-                  ? "border-accent font-medium text-ink"
+                  ? "border-part font-medium text-ink"
                   : "border-transparent text-muted hover:border-line hover:text-ink"
               }`}
             >
@@ -111,7 +111,7 @@ function TocList({ items }: { items: TocItem[] }) {
 export function TocSidebar({ items }: { items: TocItem[] }) {
   return (
     <nav aria-label="Daftar isi bab" className="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto pb-6">
-      <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-muted">Di bab ini</p>
+      <p className="mb-3 text-sm font-semibold">Di bab ini</p>
       <TocList items={items} />
     </nav>
   );
