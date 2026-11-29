@@ -1,60 +1,78 @@
 "use client";
 
 import Link from "next/link";
+import { useAccount } from "@/lib/account";
 import { useHydrated, useProgress } from "@/lib/progress";
-import { chapterStatus, continueTarget, isComplete, PASS_SCORE } from "@/lib/progress-model";
+import { chapterStatus, continueTarget, PASS_SCORE } from "@/lib/progress-model";
 
 const percent = (fraction: number) => `${Math.round(fraction * 100)}%`;
 
-/** Status chip on a chapter card: finished, or how far it has been read. */
-export function ChapterBadge({ slug }: { slug: string }) {
-  const hydrated = useHydrated();
-  const chapter = useProgress((state) => state.chapters[slug]);
-  if (!hydrated) return null;
-  const status = chapterStatus(chapter);
-  if (status === "selesai") {
-    return (
-      <span className="rounded-full bg-ok-soft px-2 py-0.5 text-xs font-semibold text-ok">
-        Selesai
-      </span>
-    );
-  }
-  if (status === "dibaca") {
-    return (
-      <span className="rounded-full bg-accent-soft px-2 py-0.5 text-xs font-semibold text-accent">
-        Dibaca {percent(chapter!.read)}
-      </span>
-    );
-  }
-  return null;
-}
+const STATUS_TEXT = { baru: "belum dibuka", dibaca: "sedang dibaca", selesai: "selesai" } as const;
 
-const CTA = { baru: "Mulai belajar", dibaca: "Lanjutkan", selesai: "Baca lagi" } as const;
-
-/** Call to action on a chapter card, matching what the reader has done. */
-export function ChapterCardCta({ slug, minutes }: { slug: string; minutes: number }) {
+/**
+ * Round marker in front of a chapter row: its number while new, a ring
+ * filling up while it is read, a check once the quiz is passed.
+ */
+export function ChapterMarker({ slug, number }: { slug: string; number: number }) {
   const hydrated = useHydrated();
   const chapter = useProgress((state) => state.chapters[slug]);
   const status = hydrated ? chapterStatus(chapter) : "baru";
+  const read = chapter?.read ?? 0;
+  const label = status === "dibaca" ? `, ${percent(read)} dibaca` : `, ${STATUS_TEXT[status]}`;
+
+  if (status === "selesai") {
+    return (
+      <span className="grid size-9 shrink-0 place-items-center rounded-full bg-ok text-on-accent">
+        <svg aria-hidden viewBox="0 0 16 16" className="size-4">
+          <path d="M3 8.5 6.5 12 13 4.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+        </svg>
+        <span className="sr-only">{label}</span>
+      </span>
+    );
+  }
+  // Circumference of r = 16 in a 36 × 36 box.
+  const length = 2 * Math.PI * 16;
   return (
-    <p className="mt-4 text-sm font-medium text-accent">
-      {CTA[status]} · {minutes} menit
-    </p>
+    <span className="relative grid size-9 shrink-0 place-items-center">
+      <svg aria-hidden viewBox="0 0 36 36" className="absolute inset-0 -rotate-90">
+        <circle cx="18" cy="18" r="16" fill="none" strokeWidth="2.5" className="stroke-line" />
+        {status === "dibaca" && (
+          <circle
+            cx="18"
+            cy="18"
+            r="16"
+            fill="none"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+            strokeDasharray={`${Math.max(read, 0.04) * length} ${length}`}
+            className="stroke-accent"
+          />
+        )}
+      </svg>
+      <span className={`text-sm font-semibold tabular-nums ${status === "dibaca" ? "text-accent" : "text-muted"}`}>
+        {number}
+      </span>
+      <span className="sr-only">{label}</span>
+    </span>
   );
 }
 
-/** Thin read-progress line at the bottom of a chapter card. */
-export function ChapterCardBar({ slug }: { slug: string }) {
+/** "2 dari 4 bab selesai" for one part, shown once anything in it is started. */
+export function PartProgress({ slugs }: { slugs: string[] }) {
   const hydrated = useHydrated();
-  const chapter = useProgress((state) => state.chapters[slug]);
-  if (!hydrated || !chapter?.visitedAt) return null;
-  const done = isComplete(chapter);
+  const chapters = useProgress((state) => state.chapters);
+  if (!hydrated) return null;
+  const statuses = slugs.map((slug) => chapterStatus(chapters[slug]));
+  if (statuses.every((s) => s === "baru")) return null;
+  const done = statuses.filter((s) => s === "selesai").length;
   return (
-    <div aria-hidden className="mt-4 h-1 overflow-hidden rounded-full bg-bg">
-      <div
-        className={`h-full rounded-full ${done ? "bg-ok" : "bg-accent"}`}
-        style={{ width: done ? "100%" : percent(chapter.read) }}
-      />
+    <div className="mt-4">
+      <p className="text-sm tabular-nums text-muted">
+        {done} dari {slugs.length} bab selesai
+      </p>
+      <div aria-hidden className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-line">
+        <div className="h-full rounded-full bg-ok" style={{ width: `${(done / slugs.length) * 100}%` }} />
+      </div>
     </div>
   );
 }
@@ -101,18 +119,22 @@ export function ContinueCard({ chapters }: { chapters: ChapterRef[] }) {
   );
 }
 
+/** Course-wide progress. Hidden until something has been started, so a first visit is not greeted by a zero. */
 export function ProgressSummary({ slugs }: { slugs: string[] }) {
   const hydrated = useHydrated();
   const chapters = useProgress((state) => state.chapters);
-  const statuses = hydrated ? slugs.map((slug) => chapterStatus(chapters[slug])) : [];
+  const signedIn = useAccount((state) => state.user !== null);
+  if (!hydrated) return null;
+  const statuses = slugs.map((slug) => chapterStatus(chapters[slug]));
   const done = statuses.filter((s) => s === "selesai").length;
   const reading = statuses.filter((s) => s === "dibaca").length;
+  if (done + reading === 0) return null;
   const total = slugs.length;
 
   return (
     <div className="rounded-2xl border border-line bg-surface p-4">
-      <div className="flex items-baseline justify-between gap-4">
-        <p className="text-sm font-medium">Progres belajar</p>
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+        <p className="shrink-0 text-sm font-medium">Progres belajar</p>
         <p className="text-sm tabular-nums text-muted">
           {done} dari {total} bab selesai
           {reading > 0 && ` · ${reading} sedang dibaca`}
@@ -127,12 +149,12 @@ export function ProgressSummary({ slugs }: { slugs: string[] }) {
         aria-valuenow={done}
       >
         <div
-          className="h-full rounded-full bg-accent transition-[width] duration-500"
+          className="h-full rounded-full bg-accent transition-[width] duration-500 motion-reduce:transition-none"
           style={{ width: `${(done / total) * 100}%` }}
         />
       </div>
       <p className="mt-3 text-xs text-muted">
-        Progres tersimpan di browser ini. Sebuah bab selesai kalau minimal{" "}
+        Progres tersimpan {signedIn ? "di akunmu" : "di browser ini"}. Sebuah bab selesai kalau minimal{" "}
         {percent(PASS_SCORE)} soal kuisnya dijawab benar.
       </p>
     </div>

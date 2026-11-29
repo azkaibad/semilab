@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "katex/dist/katex.min.css";
 import "./globals.css";
@@ -36,6 +36,14 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", images: ["/og.png"] },
 };
 
+export const viewport: Viewport = {
+  // Matches --bg; ThemeToggle and THEME_SCRIPT override it for a manual choice.
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f5f6fa" },
+    { media: "(prefers-color-scheme: dark)", color: "#0a0d14" },
+  ],
+};
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
@@ -49,8 +57,14 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
       <body className="flex min-h-full flex-col">
+        <a
+          href="#konten"
+          className="sr-only z-50 rounded-lg bg-accent font-medium text-on-accent focus:not-sr-only focus:fixed focus:left-4 focus:top-2 focus:px-4 focus:py-2"
+        >
+          Lewati ke konten
+        </a>
         <SiteHeader />
-        <main className="flex-1">{children}</main>
+        <main id="konten" className="flex-1">{children}</main>
         <footer className="border-t border-line py-6 text-center text-sm text-muted">
           <nav aria-label="Tautan bawah" className="mb-2 flex flex-wrap justify-center gap-x-5 gap-y-1">
             <Link href="/#kurikulum" className="hover:text-ink">Daftar bab</Link>

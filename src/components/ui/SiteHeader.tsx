@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { AccountButton } from "./AccountButton";
+import { MobileMenu } from "./MobileMenu";
 import { SearchShortcut } from "./SearchShortcut";
 import { ThemeToggle } from "./ThemeToggle";
 
@@ -23,13 +24,13 @@ export function SiteHeader() {
           SemiLab
         </Link>
         <nav aria-label="Utama" className="flex items-center gap-0.5 text-sm font-medium sm:gap-1">
-          <Link href="/dasbor" className="rounded-lg px-2 py-2 text-muted hover:text-ink sm:px-3">
+          <Link href="/dasbor" className="hidden rounded-lg px-3 py-2 text-muted hover:text-ink sm:block">
             Dasbor
           </Link>
-          <Link href="/#kurikulum" className="hidden rounded-lg px-2 py-2 text-muted hover:text-ink sm:block sm:px-3">
+          <Link href="/#kurikulum" className="hidden rounded-lg px-3 py-2 text-muted hover:text-ink sm:block">
             Bab
           </Link>
-          <Link href="/glosarium" className="hidden rounded-lg px-2 py-2 text-muted hover:text-ink sm:block sm:px-3">
+          <Link href="/glosarium" className="hidden rounded-lg px-3 py-2 text-muted hover:text-ink sm:block">
             Glosarium
           </Link>
           <Link
@@ -46,6 +47,7 @@ export function SiteHeader() {
           </Link>
           <ThemeToggle />
           <AccountButton />
+          <MobileMenu />
         </nav>
       </div>
       <SearchShortcut />

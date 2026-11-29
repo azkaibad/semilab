@@ -132,6 +132,7 @@ export function SignIn() {
               type="email"
               required
               autoComplete="email"
+              spellCheck={false}
               value={email}
               onChange={(event) => setEmail(event.target.value)}
               placeholder="nama@contoh.com"

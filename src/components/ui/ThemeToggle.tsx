@@ -1,7 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { THEME_KEY } from "@/lib/theme";
+import { syncThemeColor, THEME_KEY } from "@/lib/theme";
 
 type Theme = "system" | "light" | "dark";
 
@@ -34,6 +34,7 @@ function apply(theme: Theme) {
   }
   if (theme === "system") root.removeAttribute("data-theme");
   else root.setAttribute("data-theme", theme);
+  syncThemeColor(theme);
   listeners.forEach((listener) => listener());
 }
 
