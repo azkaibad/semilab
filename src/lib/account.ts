@@ -144,6 +144,15 @@ export function startAccount() {
     return;
   }
 
+  // When the return address is not on the allow list, Supabase sends a failed
+  // sign-in to the Site URL instead of /masuk/. Forward the error there so the
+  // learner sees what went wrong.
+  const failure = new URLSearchParams(window.location.search).get("error_description");
+  if (failure && !window.location.pathname.endsWith("/masuk/")) {
+    window.location.replace(siteUrl(`/masuk/?error_description=${encodeURIComponent(failure)}`));
+    return;
+  }
+
   let currentId: string | null = null;
   client.auth.onAuthStateChange((_event, session) => {
     const user = session?.user ?? null;
