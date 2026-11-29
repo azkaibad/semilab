@@ -98,23 +98,47 @@ export type ClassStatus =
   | { kind: "next"; session: Session; daysAhead: number; minutesUntil: number }
   | { kind: "none" };
 
-/** The class running now, or else the next one within the coming week. */
-export function classStatus(schedule: Schedule, date: Date): ClassStatus {
-  const { day, minutes } = clockIn(schedule.zona_waktu, date);
-  const today = sessionsOn(schedule, day);
-  const running = today.find((s) => s.start <= minutes && minutes < s.end);
-  if (running) return { kind: "now", session: running, minutesLeft: running.end - minutes };
+export type UpcomingSession = {
+  session: Session;
+  /** True for the class in progress at `date`. */
+  running: boolean;
+  /** 0 = today, 1 = tomorrow, … */
+  daysAhead: number;
+  /** Until the start; negative for the running class. */
+  minutesUntil: number;
+};
 
+/**
+ * The class in progress (if any) followed by every class starting in the
+ * next seven days, in time order. Classes already over today are left out.
+ */
+export function upcomingSessions(schedule: Schedule, date: Date): UpcomingSession[] {
+  const { day, minutes } = clockIn(schedule.zona_waktu, date);
   const start = DAYS.indexOf(day);
+  const list: UpcomingSession[] = [];
   for (let ahead = 0; ahead < 7; ahead++) {
-    const candidate = DAYS[(start + ahead) % 7];
-    const sessions = sessionsOn(schedule, candidate).filter((s) => ahead > 0 || s.start > minutes);
-    if (sessions.length) {
-      const session = sessions[0];
-      return { kind: "next", session, daysAhead: ahead, minutesUntil: ahead * 1440 + session.start - minutes };
+    for (const session of sessionsOn(schedule, DAYS[(start + ahead) % 7])) {
+      if (ahead === 0 && session.end <= minutes) continue;
+      list.push({
+        session,
+        running: ahead === 0 && session.start <= minutes,
+        daysAhead: ahead,
+        minutesUntil: ahead * 1440 + session.start - minutes,
+      });
     }
   }
-  return { kind: "none" };
+  return list;
+}
+
+/** The class running now, or else the next one within the coming week. */
+export function classStatus(schedule: Schedule, date: Date): ClassStatus {
+  const [first] = upcomingSessions(schedule, date);
+  if (!first) return { kind: "none" };
+  if (first.running) {
+    const { minutes } = clockIn(schedule.zona_waktu, date);
+    return { kind: "now", session: first.session, minutesLeft: first.session.end - minutes };
+  }
+  return { kind: "next", session: first.session, daysAhead: first.daysAhead, minutesUntil: first.minutesUntil };
 }
 
 export type Teacher = { name: string; courses: Course[]; rooms: string[] };

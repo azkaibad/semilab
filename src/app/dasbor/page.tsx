@@ -14,10 +14,11 @@ export default function DashboardPage() {
     <div className="mx-auto w-full max-w-6xl px-4 pb-20 pt-6 sm:px-6">
       <Dashboard
         schedule={schedule}
-        chapters={chapters.map(({ slug, number, title }) => ({
+        chapters={chapters.map(({ slug, number, title, minutes }) => ({
           slug,
           number,
           title,
+          minutes,
           partId: parts.find((part) => part.chapters.some((c) => c.slug === slug))!.id,
         }))}
         parts={parts.map(({ id, title }) => ({ id, title }))}

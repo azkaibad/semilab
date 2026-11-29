@@ -8,6 +8,7 @@ import { useHydrated } from "@/lib/progress";
 import { clockIn, type Schedule } from "@/lib/schedule";
 import { accountsEnabled } from "@/lib/supabase";
 import { ActivityHeatmap, QuizPerformance, ReadingRings } from "./Charts";
+import { ClassPrep } from "./ClassPrep";
 import { ReviewList, TeacherList, TodayHeader } from "./Panels";
 import { ScheduleCalendar } from "./ScheduleCalendar";
 import type { ChapterRef, PartRef } from "./types";
@@ -142,6 +143,9 @@ export function Dashboard({
     <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-start">
       <div className="min-w-0 space-y-4">
         <TodayHeader schedule={schedule} timeZone={sample.zona_waktu} name={name} now={now} minutes={clock.minutes} />
+        {schedule && (
+          <ClassPrep schedule={schedule} chapters={chapters} now={now} editable={source.kind === "account"} />
+        )}
         <ContinueCard chapters={chapters} />
         <div className="lg:hidden">{calendar}</div>
         <div className="grid gap-4 xl:grid-cols-2">
