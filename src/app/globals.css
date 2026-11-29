@@ -20,7 +20,7 @@
   --scene: #0b1020;
   /*
    * One colour per part of the course, taken from the interference colours
-   * of silicon dioxide on silicon (see PARTS in lib/part-style.ts for the
+   * of silicon dioxide on silicon (see PART_OXIDE in lib/part-style.ts for the
    * thickness behind each). Checked with the dataviz palette validator for
    * lightness, chroma, colour-blind separation and contrast in both themes.
    */

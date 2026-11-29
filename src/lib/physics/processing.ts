@@ -45,8 +45,12 @@ export function oxideThickness(wet: boolean, celsius: number, hours: number) {
   };
 }
 
-/** Fraction of the final oxide thickness that lies below the original silicon surface. */
-export const SILICON_CONSUMED_FRACTION = 0.46;
+/**
+ * Fraction of the final oxide thickness that lies below the original silicon
+ * surface: the ratio of silicon atoms per cm³ in SiO₂ (≈2.2 × 10²²) to that
+ * in silicon (5 × 10²²). Jaeger, Plummer and Sze all give 0.44.
+ */
+export const SILICON_CONSUMED_FRACTION = 0.44;
 
 /* ---------- Ion implantation ---------- */
 
