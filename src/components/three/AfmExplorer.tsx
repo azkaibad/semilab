@@ -1,5 +1,6 @@
 "use client";
 
+import { glow } from "./glow";
 import { useMemo, useRef, useState, type RefObject } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
@@ -136,11 +137,11 @@ function Scanner({
         </mesh>
         <mesh position={[-0.35, 1.02, 0]} rotation={[0, 0, -0.47]}>
           <boxGeometry args={[0.025, 1.6, 0.025]} />
-          <meshBasicMaterial color="#ef4444" toneMapped={false} />
+          <meshBasicMaterial color={glow("#ef4444", 2.4)} toneMapped={false} />
         </mesh>
         <mesh position={[0.45, 1.02, 0]} rotation={[0, 0, 0.56]}>
           <boxGeometry args={[0.025, 1.65, 0.025]} />
-          <meshBasicMaterial color="#ef4444" toneMapped={false} />
+          <meshBasicMaterial color={glow("#ef4444", 2.4)} toneMapped={false} />
         </mesh>
         <TextSprite text="laser" position={[-0.8, 1.95, 0]} height={0.24} color="#fca5a5" />
         <TextSprite text="detektor" position={[1.0, 1.95, 0]} height={0.24} color="#fca5a5" />

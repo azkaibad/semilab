@@ -1,5 +1,6 @@
 "use client";
 
+import { glow } from "./glow";
 import { useState } from "react";
 import { SceneCanvas } from "./SceneCanvas";
 import { TextSprite } from "./TextSprite";
@@ -48,7 +49,7 @@ function Beam({ angle, side, y, strength }: { angle: number; side: 1 | -1; y: nu
     <group position={[0, y, 0]} rotation={[0, 0, side * angle]}>
       <mesh position={[(side * length) / 2, 0, 0]}>
         <boxGeometry args={[length, 0.035, 0.035]} />
-        <meshBasicMaterial color="#facc15" transparent opacity={strength} toneMapped={false} />
+        <meshBasicMaterial color={glow("#facc15", 2)} transparent opacity={strength} toneMapped={false} />
       </mesh>
     </group>
   );
@@ -80,7 +81,7 @@ function Crystal({ theta, strength }: { theta: number; strength: number }) {
       </mesh>
       <mesh position={[3.3 * Math.cos(theta), 3.3 * Math.sin(theta) - 0.27, 0]}>
         <boxGeometry args={[0.35, 0.35, 0.35]} />
-        <meshStandardMaterial color={SCENE.green} emissive={SCENE.green} emissiveIntensity={strength * 1.5} />
+        <meshStandardMaterial color={SCENE.green} emissive={SCENE.green} emissiveIntensity={strength * 1.5} toneMapped={false} />
       </mesh>
       <TextSprite text="sumber sinar-X" position={[-3.3 * Math.cos(theta), 3.3 * Math.sin(theta) + 0.25, 0]} height={0.24} color={SCENE.amber} />
       <TextSprite text="detektor" position={[3.3 * Math.cos(theta), 3.3 * Math.sin(theta) + 0.25, 0]} height={0.24} color={SCENE.green} />

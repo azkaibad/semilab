@@ -52,6 +52,7 @@ export default function OrbitalExplorer() {
     <SceneFrame
       canvas={
         <SceneCanvas
+          shadow={false}
           distance={info.range * 3.1}
           autoRotate={rotate && !reducedMotion}
           label={`Awan peluang elektron untuk orbital ${info.name}`}

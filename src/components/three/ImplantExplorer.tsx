@@ -1,5 +1,7 @@
 "use client";
 
+import { glow } from "./glow";
+import { Edges } from "@react-three/drei";
 import { useMemo, useRef, useState } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
@@ -71,15 +73,18 @@ function Beamline({ moving, speed }: { moving: boolean; speed: number }) {
     <group position={[0, -0.1, 0]}>
       <mesh position={[-2.6, -1.25, 0]}>
         <boxGeometry args={[0.6, 0.45, 0.6]} />
+        <Edges color="#dbe3ff" transparent opacity={0.3} />
         <meshStandardMaterial color={SCENE.amber} emissive={SCENE.amber} emissiveIntensity={0.5} />
       </mesh>
       <mesh position={[-2.35, 0.5, 0]}>
         <boxGeometry args={[1.0, 1.0, 0.5]} />
+        <Edges color="#dbe3ff" transparent opacity={0.3} />
         <meshStandardMaterial color="#ef4444" transparent opacity={0.3} depthWrite={false} />
       </mesh>
       {[0.16, -0.16].map((offset) => (
         <mesh key={offset} position={[-1.5, BEAM_Y + offset * 1.6, 0]}>
           <boxGeometry args={[0.06, 0.34, 0.6]} />
+          <Edges color="#dbe3ff" transparent opacity={0.3} />
           <meshStandardMaterial color={SCENE.steel} metalness={0.7} roughness={0.3} />
         </mesh>
       ))}
@@ -92,6 +97,7 @@ function Beamline({ moving, speed }: { moving: boolean; speed: number }) {
       {[0.42, -0.42].map((offset) => (
         <mesh key={offset} position={[0.6, BEAM_Y + offset, 0]}>
           <boxGeometry args={[0.5, 0.05, 0.5]} />
+          <Edges color="#dbe3ff" transparent opacity={0.3} />
           <meshStandardMaterial color={SCENE.green} metalness={0.4} roughness={0.4} />
         </mesh>
       ))}
@@ -103,7 +109,7 @@ function Beamline({ moving, speed }: { moving: boolean; speed: number }) {
         {Array.from({ length: IONS }, (_, i) => (
           <mesh key={i}>
             <sphereGeometry args={[0.04, 10, 10]} />
-            <meshBasicMaterial color={SCENE.cyan} toneMapped={false} />
+            <meshBasicMaterial color={glow(SCENE.cyan)} toneMapped={false} />
           </mesh>
         ))}
       </group>

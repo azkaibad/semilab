@@ -104,6 +104,7 @@ export default function BandFormation() {
       <div className="grid sm:grid-cols-2">
         <div className="relative aspect-square bg-scene">
           <SceneCanvas
+            shadow={false}
             distance={extent * 1.9 + 3}
             autoRotate={rotate && !reducedMotion}
             label={`${count} atom dengan jarak antaratom ${spacing.toFixed(1)}`}

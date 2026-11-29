@@ -1,5 +1,6 @@
 "use client";
 
+import { glow } from "./glow";
 import { useMemo, useRef, useState } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
@@ -113,7 +114,7 @@ function Particles({
     Array.from({ length: count }, (_, i) => (
       <mesh key={i} visible={false}>
         <sphereGeometry args={[radius, 10, 10]} />
-        <meshBasicMaterial color={color} toneMapped={false} />
+        <meshBasicMaterial color={glow(color, 1.8)} toneMapped={false} />
       </mesh>
     ));
 
@@ -150,7 +151,7 @@ function Chamber({ power }: { power: number }) {
       </mesh>
       <mesh position={[0, (TOP_Y + WAFER_Y) / 2 + 0.15, 0]}>
         <boxGeometry args={[2.9, TOP_Y - WAFER_Y - 0.5, 1.8]} />
-        <meshBasicMaterial color="#a855f7" transparent opacity={0.07 + power * 0.14} depthWrite={false} toneMapped={false} />
+        <meshBasicMaterial color={glow("#a855f7", 1.6)} transparent opacity={0.07 + power * 0.14} depthWrite={false} toneMapped={false} />
       </mesh>
       <TextSprite text="gas masuk lewat elektrode atas" position={[0, HY + 0.3, 0]} height={0.24} color={SCENE.steel} />
       <TextSprite text="wafer di elektrode RF" position={[0, -HY - 0.3, 0]} height={0.24} color={SCENE.wafer} />

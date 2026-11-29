@@ -50,7 +50,8 @@ export function Atoms({
       frustumCulled={false}
     >
       <sphereGeometry args={[radius, 28, 28]} />
-      <meshStandardMaterial roughness={0.35} metalness={0.15} />
+      {/* Glossy like a ball-and-stick model; the studio lights give it highlights. */}
+      <meshPhysicalMaterial roughness={0.32} metalness={0.1} clearcoat={0.8} clearcoatRoughness={0.25} />
     </instancedMesh>
   );
 }

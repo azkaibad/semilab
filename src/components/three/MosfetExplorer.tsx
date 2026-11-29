@@ -1,5 +1,7 @@
 "use client";
 
+import { glow } from "./glow";
+import { Edges } from "@react-three/drei";
 import { useRef, useState } from "react";
 import { useFrame } from "@react-three/fiber";
 import type * as THREE from "three";
@@ -39,7 +41,7 @@ function ChannelElectrons({ count, speed }: { count: number; speed: number }) {
           ]}
         >
           <sphereGeometry args={[0.05, 12, 12]} />
-          <meshBasicMaterial color={CARRIER.electron} toneMapped={false} />
+          <meshBasicMaterial color={glow(CARRIER.electron)} toneMapped={false} />
         </mesh>
       ))}
     </group>
@@ -56,12 +58,14 @@ function Device({ gate, drain, moving }: { gate: number; drain: number; moving: 
       {/* p-type substrate */}
       <mesh position={[0, -0.8, 0]}>
         <boxGeometry args={[6, 1.6, DEPTH]} />
+        <Edges color="#dbe3ff" transparent opacity={0.3} />
         <meshStandardMaterial color="#6b4a63" roughness={0.8} />
       </mesh>
       {/* n+ source and drain */}
       {[-2.2, 2.2].map((x) => (
         <mesh key={x} position={[x, -0.27, 0]}>
           <boxGeometry args={[1.6, 0.55, DEPTH + 0.02]} />
+          <Edges color="#dbe3ff" transparent opacity={0.3} />
           <meshStandardMaterial color={SCENE.green} roughness={0.6} />
         </mesh>
       ))}
@@ -82,17 +86,20 @@ function Device({ gate, drain, moving }: { gate: number; drain: number; moving: 
       {/* gate oxide */}
       <mesh position={[0, 0.06, 0]}>
         <boxGeometry args={[CHANNEL_HALF * 2 + 0.2, 0.12, DEPTH]} />
+        <Edges color="#dbe3ff" transparent opacity={0.3} />
         <meshStandardMaterial color="#bfe3ff" transparent opacity={0.75} />
       </mesh>
       {/* gate */}
       <mesh position={[0, 0.34, 0]}>
         <boxGeometry args={[CHANNEL_HALF * 2 + 0.2, 0.44, DEPTH]} />
+        <Edges color="#dbe3ff" transparent opacity={0.3} />
         <meshStandardMaterial color="#8892a6" metalness={0.6} roughness={0.35} />
       </mesh>
       {/* source and drain contacts */}
       {[-2.45, 2.45].map((x) => (
         <mesh key={x} position={[x, 0.2, 0]}>
           <boxGeometry args={[0.9, 0.4, DEPTH]} />
+          <Edges color="#dbe3ff" transparent opacity={0.3} />
           <meshStandardMaterial color={SCENE.steel} metalness={0.7} roughness={0.3} />
         </mesh>
       ))}

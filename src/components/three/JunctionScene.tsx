@@ -1,5 +1,6 @@
 "use client";
 
+import { glow } from "./glow";
 import { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
@@ -159,7 +160,7 @@ export function JunctionScene({ halfWidth, crossing, fieldStrength, moving }: Pr
         {Array.from({ length: PER_SIDE }, (_, i) => (
           <mesh key={i}>
             <torusGeometry args={[0.085, 0.026, 10, 24]} />
-            <meshBasicMaterial color={CARRIER.hole} toneMapped={false} />
+            <meshBasicMaterial color={glow(CARRIER.hole)} toneMapped={false} />
           </mesh>
         ))}
       </group>
@@ -167,7 +168,7 @@ export function JunctionScene({ halfWidth, crossing, fieldStrength, moving }: Pr
         {Array.from({ length: PER_SIDE }, (_, i) => (
           <mesh key={i}>
             <sphereGeometry args={[0.075, 16, 16]} />
-            <meshBasicMaterial color={CARRIER.electron} toneMapped={false} />
+            <meshBasicMaterial color={glow(CARRIER.electron)} toneMapped={false} />
           </mesh>
         ))}
       </group>

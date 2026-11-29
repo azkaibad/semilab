@@ -82,13 +82,13 @@ function Puller({
         </mesh>
         <mesh position={[0, MELT_Y - 0.37, 0]}>
           <cylinderGeometry args={[1.2, 1.08, 0.74, 12]} />
-          <meshStandardMaterial color="#ff9a3c" emissive="#ff5a00" emissiveIntensity={1.3} />
+          <meshStandardMaterial color="#ff9a3c" emissive="#ff5a00" emissiveIntensity={1.3} toneMapped={false} />
         </mesh>
       </group>
       {[-0.1, -0.4, -0.7].map((offset) => (
         <mesh key={offset} position={[0, MELT_Y + offset, 0]} rotation={[Math.PI / 2, 0, 0]}>
           <torusGeometry args={[1.5, 0.05, 10, 48]} />
-          <meshStandardMaterial color="#ff8a3c" emissive="#ff5a00" emissiveIntensity={1.6} />
+          <meshStandardMaterial color="#ff8a3c" emissive="#ff5a00" emissiveIntensity={1.6} toneMapped={false} />
         </mesh>
       ))}
       <group ref={ingot}>

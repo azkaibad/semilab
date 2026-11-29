@@ -1,5 +1,6 @@
 "use client";
 
+import { glow } from "./glow";
 import { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import type * as THREE from "three";
@@ -231,7 +232,7 @@ export function CarrierLattice({ dopant, dopantCount, pairs, moving, field = 0 }
         {Array.from({ length: electronCount }, (_, i) => (
           <mesh key={i}>
             <sphereGeometry args={[0.065, 16, 16]} />
-            <meshBasicMaterial color={CARRIER.electron} toneMapped={false} />
+            <meshBasicMaterial color={glow(CARRIER.electron)} toneMapped={false} />
           </mesh>
         ))}
       </group>
@@ -240,7 +241,7 @@ export function CarrierLattice({ dopant, dopantCount, pairs, moving, field = 0 }
         {Array.from({ length: holeCount }, (_, i) => (
           <mesh key={i}>
             <torusGeometry args={[0.075, 0.022, 10, 24]} />
-            <meshBasicMaterial color={CARRIER.hole} toneMapped={false} />
+            <meshBasicMaterial color={glow(CARRIER.hole)} toneMapped={false} />
           </mesh>
         ))}
       </group>

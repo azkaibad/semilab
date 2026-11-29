@@ -1,5 +1,6 @@
 "use client";
 
+import { glow } from "./glow";
 import { useMemo, useRef, useState } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
@@ -155,7 +156,7 @@ function Chamber({
         {Array.from({ length: VAPOUR }, (_, i) => (
           <mesh key={i}>
             <sphereGeometry args={[0.055, 12, 12]} />
-            <meshBasicMaterial color={SCENE.amber} toneMapped={false} />
+            <meshBasicMaterial color={glow(SCENE.amber, 1.8)} toneMapped={false} />
           </mesh>
         ))}
       </group>

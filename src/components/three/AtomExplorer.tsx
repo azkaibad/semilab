@@ -20,6 +20,7 @@ export default function AtomExplorer() {
     <SceneFrame
       canvas={
         <SceneCanvas
+          shadow={false}
           direction={[0, 0, 1]}
           distance={outer * 3.2}
           label={`Model kulit atom ${element.name}: ${element.shells.join(", ")} elektron per kulit`}

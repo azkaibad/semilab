@@ -83,7 +83,7 @@ function Furnace({ heat }: { heat: number }) {
       {Array.from({ length: 7 }, (_, i) => (
         <mesh key={i} position={[-1.8 + i * 0.6, 0, 0]} rotation={[0, Math.PI / 2, 0]}>
           <torusGeometry args={[TUBE_RADIUS + 0.14, 0.05, 10, 48]} />
-          <meshStandardMaterial color="#ff8a3c" emissive="#ff5a00" emissiveIntensity={0.3 + heat * 2.2} />
+          <meshStandardMaterial color="#ff8a3c" emissive="#ff5a00" emissiveIntensity={0.3 + heat * 2.2} toneMapped={false} />
         </mesh>
       ))}
       {Array.from({ length: WAFERS }, (_, i) => (

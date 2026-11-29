@@ -1,5 +1,6 @@
 "use client";
 
+import { glow } from "./glow";
 import { useMemo, useRef, useState } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
@@ -136,7 +137,7 @@ function Particles({
         {Array.from({ length: ATOMS }, (_, i) => (
           <mesh key={i} visible={false}>
             <sphereGeometry args={[0.05, 12, 12]} />
-            <meshBasicMaterial color={FILM_COLOR} toneMapped={false} />
+            <meshBasicMaterial color={glow(FILM_COLOR, 1.8)} toneMapped={false} />
           </mesh>
         ))}
       </group>
@@ -144,7 +145,7 @@ function Particles({
         {Array.from({ length: IONS }, (_, i) => (
           <mesh key={i} visible={false}>
             <sphereGeometry args={[0.04, 10, 10]} />
-            <meshBasicMaterial color={ION_COLOR} toneMapped={false} />
+            <meshBasicMaterial color={glow(ION_COLOR)} toneMapped={false} />
           </mesh>
         ))}
       </group>
@@ -185,7 +186,7 @@ function Tool({ method, variant, power }: { method: Method; variant: Variant; po
         <>
           <mesh position={[0, SOURCE_Y - 0.08, 0]}>
             <boxGeometry args={[1.1, 0.06, 0.32]} />
-            <meshStandardMaterial color="#ffb060" emissive="#ff6a00" emissiveIntensity={0.4 + power * 2.2} />
+            <meshStandardMaterial color="#ffb060" emissive="#ff6a00" emissiveIntensity={0.4 + power * 2.2} toneMapped={false} />
           </mesh>
           {[-0.6, 0.6].map((x) => (
             <mesh key={x} position={[x, -HY + 0.08, 0]}>
@@ -195,7 +196,7 @@ function Tool({ method, variant, power }: { method: Method; variant: Variant; po
           ))}
           <mesh position={[0, SOURCE_Y - 0.02, 0]}>
             <sphereGeometry args={[0.1, 16, 16]} />
-            <meshBasicMaterial color={FILM_COLOR} toneMapped={false} />
+            <meshBasicMaterial color={glow(FILM_COLOR, 1.8)} toneMapped={false} />
           </mesh>
           <TextSprite text="perahu tungsten" position={[0, -HY - 0.3, 0]} height={0.26} color="#ffb060" />
         </>
@@ -209,15 +210,15 @@ function Tool({ method, variant, power }: { method: Method; variant: Variant; po
           </mesh>
           <mesh position={[0, SOURCE_Y, 0]}>
             <sphereGeometry args={[0.09 + power * 0.05, 16, 16]} />
-            <meshBasicMaterial color="#fff3c4" toneMapped={false} />
+            <meshBasicMaterial color={glow("#fff3c4", 2.6)} toneMapped={false} />
           </mesh>
           <mesh position={[-0.8, -HY + 0.05, 0]}>
             <boxGeometry args={[0.22, 0.1, 0.3]} />
-            <meshStandardMaterial color="#ffb060" emissive="#ff6a00" emissiveIntensity={1.4} />
+            <meshStandardMaterial color="#ffb060" emissive="#ff6a00" emissiveIntensity={1.4} toneMapped={false} />
           </mesh>
           <mesh>
             <tubeGeometry args={[beam, 40, 0.012 + power * 0.02, 8, false]} />
-            <meshBasicMaterial color={SCENE.cyan} toneMapped={false} />
+            <meshBasicMaterial color={glow(SCENE.cyan)} toneMapped={false} />
           </mesh>
           <TextSprite text="berkas elektron" position={[-1.05, -HY + 1.15, 0]} height={0.24} color={SCENE.cyan} />
           <TextSprite text="krusibel tembaga" position={[0.2, -HY - 0.3, 0]} height={0.26} color="#d99a5b" />
