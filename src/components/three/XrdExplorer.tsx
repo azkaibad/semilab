@@ -81,7 +81,7 @@ function Crystal({ theta, strength }: { theta: number; strength: number }) {
       </mesh>
       <mesh position={[3.3 * Math.cos(theta), 3.3 * Math.sin(theta) - 0.27, 0]}>
         <boxGeometry args={[0.35, 0.35, 0.35]} />
-        <meshStandardMaterial color={SCENE.green} emissive={SCENE.green} emissiveIntensity={strength * 1.5} toneMapped={false} />
+        <meshStandardMaterial color={SCENE.green} emissive={glow(SCENE.green, 1)} emissiveIntensity={strength * 2} toneMapped={false} />
       </mesh>
       <TextSprite text="sumber sinar-X" position={[-3.3 * Math.cos(theta), 3.3 * Math.sin(theta) + 0.25, 0]} height={0.24} color={SCENE.amber} />
       <TextSprite text="detektor" position={[3.3 * Math.cos(theta), 3.3 * Math.sin(theta) + 0.25, 0]} height={0.24} color={SCENE.green} />

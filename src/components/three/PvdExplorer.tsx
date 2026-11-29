@@ -6,6 +6,7 @@ import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import type { Vec3 } from "@/lib/lattice";
 import { usePrefersReducedMotion } from "@/lib/progress";
+import { PvdChamber } from "./PvdChamber";
 import { SceneCanvas } from "./SceneCanvas";
 import { TextSprite } from "./TextSprite";
 import { Chip, ControlRow, Slider, Stat } from "./controls";
@@ -153,11 +154,10 @@ function Particles({
   );
 }
 
-function Tool({ method, variant, power }: { method: Method; variant: Variant; power: number }) {
-  const edges = useMemo(
-    () => new THREE.EdgesGeometry(new THREE.BoxGeometry(HX * 2, HY * 2, HZ * 2)),
-    [],
-  );
+/** Label height and position for the source, in front of it so it stays readable in both views. */
+const SOURCE_LABEL: [number, number, number] = [0, -1.05, 1.25];
+
+function Tool({ method, variant, power, labels }: { method: Method; variant: Variant; power: number; labels: boolean }) {
   const beam = useMemo(
     () =>
       new THREE.CatmullRomCurve3([
@@ -173,24 +173,17 @@ function Tool({ method, variant, power }: { method: Method; variant: Variant; po
 
   return (
     <group>
-      <lineSegments geometry={edges}>
-        <lineBasicMaterial color="#5b6690" />
-      </lineSegments>
-      <mesh position={[0, HY - 0.04, 0]}>
-        <boxGeometry args={[2, 0.08, 1.6]} />
-        <meshStandardMaterial color={SCENE.wafer} metalness={0.4} roughness={0.4} />
-      </mesh>
-      <TextSprite text="substrat" position={[0, HY + 0.3, 0]} height={0.26} color={SCENE.wafer} />
+      {labels && <TextSprite text="substrat" position={[0, HY - 0.55, 1.1]} height={0.24} color={SCENE.wafer} />}
 
       {method === "thermal" && (
         <>
           <mesh position={[0, SOURCE_Y - 0.08, 0]}>
             <boxGeometry args={[1.1, 0.06, 0.32]} />
-            <meshStandardMaterial color="#ffb060" emissive="#ff6a00" emissiveIntensity={0.4 + power * 2.2} toneMapped={false} />
+            <meshStandardMaterial color="#ffb060" emissive={glow("#ff6a00", 1)} emissiveIntensity={0.4 + power * 1.6} toneMapped={false} />
           </mesh>
           {[-0.6, 0.6].map((x) => (
-            <mesh key={x} position={[x, -HY + 0.08, 0]}>
-              <cylinderGeometry args={[0.09, 0.09, 0.2, 16]} />
+            <mesh key={x} position={[x, -1.55, 0]}>
+              <cylinderGeometry args={[0.09, 0.09, 0.36, 16]} />
               <meshStandardMaterial color={SCENE.steel} metalness={0.7} roughness={0.3} />
             </mesh>
           ))}
@@ -198,12 +191,16 @@ function Tool({ method, variant, power }: { method: Method; variant: Variant; po
             <sphereGeometry args={[0.1, 16, 16]} />
             <meshBasicMaterial color={glow(FILM_COLOR, 1.8)} toneMapped={false} />
           </mesh>
-          <TextSprite text="perahu tungsten" position={[0, -HY - 0.3, 0]} height={0.26} color="#ffb060" />
+          {labels && <TextSprite text="perahu tungsten" position={SOURCE_LABEL} height={0.24} color="#ffb060" />}
         </>
       )}
 
       {method === "ebeam" && (
         <>
+          <mesh position={[0, -1.64, 0]}>
+            <cylinderGeometry args={[0.55, 0.6, 0.16, 32]} />
+            <meshStandardMaterial color={SCENE.steel} metalness={0.8} roughness={0.3} />
+          </mesh>
           <mesh position={[0, -HY + 0.12, 0]}>
             <cylinderGeometry args={[0.45, 0.45, 0.24, 28]} />
             <meshStandardMaterial color="#b87333" metalness={0.6} roughness={0.4} />
@@ -214,21 +211,29 @@ function Tool({ method, variant, power }: { method: Method; variant: Variant; po
           </mesh>
           <mesh position={[-0.8, -HY + 0.05, 0]}>
             <boxGeometry args={[0.22, 0.1, 0.3]} />
-            <meshStandardMaterial color="#ffb060" emissive="#ff6a00" emissiveIntensity={1.4} toneMapped={false} />
+            <meshStandardMaterial color="#ffb060" emissive={glow("#ff6a00", 1)} emissiveIntensity={1.8} toneMapped={false} />
           </mesh>
           <mesh>
             <tubeGeometry args={[beam, 40, 0.012 + power * 0.02, 8, false]} />
             <meshBasicMaterial color={glow(SCENE.cyan)} toneMapped={false} />
           </mesh>
-          <TextSprite text="berkas elektron" position={[-1.05, -HY + 1.15, 0]} height={0.24} color={SCENE.cyan} />
-          <TextSprite text="krusibel tembaga" position={[0.2, -HY - 0.3, 0]} height={0.26} color="#d99a5b" />
+          {labels && (
+            <>
+              <TextSprite text="berkas elektron" position={[-1.05, -HY + 1.15, 0]} height={0.24} color={SCENE.cyan} />
+              <TextSprite text="krusibel tembaga" position={SOURCE_LABEL} height={0.24} color="#d99a5b" />
+            </>
+          )}
         </>
       )}
 
       {method === "sputter" && (
         <>
+          <mesh position={[0, -1.55, 0]}>
+            <cylinderGeometry args={[1.0, 1.05, 0.3, 48]} />
+            <meshStandardMaterial color={SCENE.steel} metalness={0.8} roughness={0.3} />
+          </mesh>
           <mesh position={[0, SOURCE_Y - 0.07, 0]}>
-            <cylinderGeometry args={[0.9, 0.9, 0.12, 40]} />
+            <cylinderGeometry args={[0.9, 0.9, 0.12, 48]} />
             <meshStandardMaterial color="#d98b4a" metalness={0.6} roughness={0.35} />
           </mesh>
           {magnetron ? (
@@ -252,8 +257,12 @@ function Tool({ method, variant, power }: { method: Method; variant: Variant; po
               <meshBasicMaterial color="#a855f7" transparent opacity={0.1 + power * 0.12} depthWrite={false} />
             </mesh>
           )}
-          <TextSprite text="plasma argon" position={[1.15, magnetron ? SOURCE_Y + 0.5 : -0.35, 0]} height={0.24} color={ION_COLOR} />
-          <TextSprite text="target (katode)" position={[0, -HY - 0.3, 0]} height={0.26} color="#d98b4a" />
+          {labels && (
+            <>
+              <TextSprite text="plasma argon" position={[1.15, magnetron ? SOURCE_Y + 0.5 : -0.35, 0]} height={0.24} color={ION_COLOR} />
+              <TextSprite text="target (katode)" position={SOURCE_LABEL} height={0.24} color="#d98b4a" />
+            </>
+          )}
         </>
       )}
     </group>
@@ -322,6 +331,7 @@ export default function PvdExplorer() {
   const [variant, setVariant] = useState<Variant>("dc");
   const [power, setPower] = useState(0.6);
   const [paused, setPaused] = useState(false);
+  const [view, setView] = useState<"cutaway" | "closed">("cutaway");
   const reducedMotion = usePrefersReducedMotion();
   const info = describe(method, variant, power);
   const label = METHODS.find((item) => item.id === method)?.label ?? "";
@@ -330,17 +340,25 @@ export default function PvdExplorer() {
     <figure className="my-8 overflow-hidden rounded-2xl border border-line bg-surface shadow-sm">
       <div className="relative aspect-[4/3] w-full bg-scene sm:aspect-[16/9]">
         <SceneCanvas
-          direction={[0.45, 0.25, 1]}
-          distance={8.4}
-          label={`Potongan alat ${label}: sumber di bawah, substrat di atas`}
+          direction={[0.5, 0.42, 1]}
+          distance={12.3}
+          label={
+            view === "cutaway"
+              ? `Alat ${label} dengan dinding depan dipotong: sumber di bawah, substrat di atas`
+              : `Alat ${label} utuh: ruang baja tahan karat dengan jendela intip, pompa turbo, dan pengukur tekanan`
+          }
         >
-          <Tool method={method} variant={variant} power={power} />
-          <Particles
-            method={method}
-            magnetron={variant === "magnetron"}
-            power={power}
-            moving={!paused && !reducedMotion}
-          />
+          {/* Shifted left so the chamber and the pump on its right are both in frame. */}
+          <group position={[-0.9, -0.15, 0]}>
+            <PvdChamber cutaway={view === "cutaway"} labels={view === "closed"} />
+            <Tool method={method} variant={variant} power={power} labels={view === "cutaway"} />
+            <Particles
+              method={method}
+              magnetron={variant === "magnetron"}
+              power={power}
+              moving={!paused && !reducedMotion}
+            />
+          </group>
         </SceneCanvas>
         <p className="pointer-events-none absolute bottom-2 right-3 text-[11px] text-white/55">
           Seret untuk memutar
@@ -348,6 +366,14 @@ export default function PvdExplorer() {
       </div>
 
       <div className="space-y-4 p-4 sm:p-5">
+        <ControlRow label="Tampilan">
+          <Chip active={view === "cutaway"} onClick={() => setView("cutaway")}>
+            Potongan
+          </Chip>
+          <Chip active={view === "closed"} onClick={() => setView("closed")}>
+            Alat utuh
+          </Chip>
+        </ControlRow>
         <ControlRow label="Metode">
           {METHODS.map((item) => (
             <Chip key={item.id} active={item.id === method} onClick={() => setMethod(item.id)}>
@@ -395,8 +421,10 @@ export default function PvdExplorer() {
         )}
       </div>
       <figcaption className="border-t border-line px-4 py-3 text-sm text-muted sm:px-5">
-        Gambar skematis, tidak berskala. Laju deposisi adalah perkiraan kasar
-        untuk memperlihatkan perbandingan antarmetode, bukan data satu alat.
+        Bentuk luar mengikuti sistem PVD riset yang umum: ruang baja tahan karat
+        berflensa, pompa turbo di balik gate valve, dan pengukur tekanan. Bagian
+        dalam tidak berskala. Laju deposisi adalah perkiraan kasar untuk
+        memperlihatkan perbandingan antarmetode, bukan data satu alat.
       </figcaption>
     </figure>
   );

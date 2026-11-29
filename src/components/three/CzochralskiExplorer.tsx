@@ -1,12 +1,14 @@
 "use client";
 
+import { glow } from "./glow";
 import { useRef, useState } from "react";
 import { useFrame } from "@react-three/fiber";
 import type * as THREE from "three";
 import { usePrefersReducedMotion } from "@/lib/progress";
+import { CzChamber } from "./CzChamber";
 import { SceneCanvas } from "./SceneCanvas";
 import { TextSprite } from "./TextSprite";
-import { Slider, Stat } from "./controls";
+import { Chip, ControlRow, Slider, Stat } from "./controls";
 import { formatNumber } from "@/lib/format";
 import { SCENE } from "@/lib/palette";
 
@@ -18,6 +20,8 @@ const SHOULDER = 12;
 const TAIL = 42;
 /** Length of a finished ingot, metres. */
 const INGOT_LENGTH = 2;
+/** Bottom of the lift head, in the Puller group's coordinates; the cable always ends there. */
+const HEAD_Y = 3.9;
 
 /** Ingot diameter in mm for a pull speed in mm/min: pulling faster gives a thinner crystal. */
 const diameter = (speed: number) => 300 * Math.sqrt(0.4 / speed);
@@ -33,11 +37,13 @@ function Puller({
   speed,
   run,
   instant,
+  labels,
   onProgress,
 }: {
   speed: number;
   run: number;
   instant: boolean;
+  labels: boolean;
   onProgress: (progress: number) => void;
 }) {
   const ingot = useRef<THREE.Group>(null);
@@ -59,6 +65,11 @@ function Puller({
     if (ingot.current) {
       ingot.current.position.y = MELT_Y + grown * SEGMENT_HEIGHT;
       ingot.current.rotation.y += delta * 1.4;
+      // Cable from the seed holder up to the head, whatever the ingot length.
+      const cable = ingot.current.children[1];
+      const cableLength = HEAD_Y - ingot.current.position.y;
+      cable.scale.y = cableLength;
+      cable.position.y = cableLength / 2;
       ingot.current.children.forEach((child, i) => {
         // Children 0 and 1 are the seed holder and cable.
         if (i >= 2) child.visible = i - 2 < grown;
@@ -76,19 +87,24 @@ function Puller({
   return (
     <group position={[0, 0.2, 0]}>
       <group ref={crucible}>
-        <mesh position={[0, MELT_Y - 0.3, 0]}>
-          <cylinderGeometry args={[1.25, 1.1, 0.95, 12, 1, true]} />
-          <meshStandardMaterial color={SCENE.silver} transparent opacity={0.35} side={2} depthWrite={false} />
+        {/* Graphite susceptor holding the quartz crucible, on the crucible shaft. */}
+        <mesh position={[0, MELT_Y - 0.32, 0]}>
+          <cylinderGeometry args={[1.34, 1.2, 1.0, 48]} />
+          <meshStandardMaterial color="#2b2e35" metalness={0.2} roughness={0.85} />
+        </mesh>
+        <mesh position={[0, MELT_Y - 0.28, 0]}>
+          <cylinderGeometry args={[1.27, 1.12, 0.98, 48, 1, true]} />
+          <meshPhysicalMaterial color="#f2f6ff" transparent opacity={0.45} roughness={0.15} side={2} depthWrite={false} />
         </mesh>
         <mesh position={[0, MELT_Y - 0.37, 0]}>
-          <cylinderGeometry args={[1.2, 1.08, 0.74, 12]} />
-          <meshStandardMaterial color="#ff9a3c" emissive="#ff5a00" emissiveIntensity={1.3} toneMapped={false} />
+          <cylinderGeometry args={[1.22, 1.1, 0.74, 48]} />
+          <meshStandardMaterial color="#ff9a3c" emissive={glow("#ff5a00", 1)} emissiveIntensity={1.15} toneMapped={false} />
         </mesh>
       </group>
       {[-0.1, -0.4, -0.7].map((offset) => (
         <mesh key={offset} position={[0, MELT_Y + offset, 0]} rotation={[Math.PI / 2, 0, 0]}>
           <torusGeometry args={[1.5, 0.05, 10, 48]} />
-          <meshStandardMaterial color="#ff8a3c" emissive="#ff5a00" emissiveIntensity={1.6} toneMapped={false} />
+          <meshStandardMaterial color="#ff8a3c" emissive={glow("#ff5a00", 1)} emissiveIntensity={1.5} toneMapped={false} />
         </mesh>
       ))}
       <group ref={ingot}>
@@ -96,21 +112,27 @@ function Puller({
           <cylinderGeometry args={[0.1, 0.1, 0.24, 12]} />
           <meshStandardMaterial color={SCENE.steel} metalness={0.7} roughness={0.3} />
         </mesh>
-        <mesh position={[0, 2.2, 0]}>
-          <cylinderGeometry args={[0.015, 0.015, 4, 6]} />
+        <mesh>
+          <cylinderGeometry args={[0.015, 0.015, 1, 6]} />
           <meshBasicMaterial color="#94a3b8" />
         </mesh>
         {Array.from({ length: SEGMENTS }, (_, i) => (
           <mesh key={i} position={[0, -(i + 0.5) * SEGMENT_HEIGHT, 0]} visible={false}>
             <cylinderGeometry
-              args={[radiusAt(i - 1, body), radiusAt(i, body), SEGMENT_HEIGHT, 12]}
+              args={[radiusAt(i - 1, body), radiusAt(i, body), SEGMENT_HEIGHT, 40]}
             />
-            <meshStandardMaterial color="#9aa5c8" metalness={0.75} roughness={0.25} flatShading />
+            <meshStandardMaterial color="#9aa5c8" metalness={0.8} roughness={0.22} />
           </mesh>
         ))}
       </group>
-      <TextSprite text="lelehan silikon 1.420 °C" position={[3.0, MELT_Y - 0.9, 0]} height={0.24} color="#ff9a3c" />
-      <TextSprite text="pemanas" position={[-2.4, MELT_Y - 0.9, 0]} height={0.24} color="#ff8a3c" />
+      {labels && (
+        <>
+          <TextSprite text="lelehan silikon 1.420 °C" position={[2.9, MELT_Y - 0.25, 0.6]} height={0.24} color="#ff9a3c" />
+          <TextSprite text="pemanas grafit" position={[-2.6, MELT_Y - 0.7, 0.6]} height={0.24} color="#ff8a3c" />
+          <TextSprite text="pelindung panas" position={[-2.5, MELT_Y + 0.75, 0.6]} height={0.22} color="#cbd5e1" />
+          <TextSprite text="krusibel kuarsa" position={[2.6, MELT_Y - 1.05, 0.6]} height={0.22} color="#cbd5e1" />
+        </>
+      )}
     </group>
   );
 }
@@ -129,6 +151,7 @@ export default function CzochralskiExplorer() {
   const [speed, setSpeed] = useState(1);
   const [run, setRun] = useState(0);
   const [progress, setProgress] = useState(0);
+  const [view, setView] = useState<"cutaway" | "closed">("cutaway");
   const reducedMotion = usePrefersReducedMotion();
   const phase = phaseOf(progress);
   const length = progress * INGOT_LENGTH;
@@ -137,17 +160,32 @@ export default function CzochralskiExplorer() {
     <figure className="my-8 overflow-hidden rounded-2xl border border-line bg-surface shadow-sm">
       <div className="relative aspect-[4/3] w-full bg-scene sm:aspect-[16/9]">
         <SceneCanvas
-          direction={[0.4, 0.3, 1]}
-          distance={9.5}
-          label={`Penarikan kristal Czochralski, tahap ${phase.name}, panjang ingot ${formatNumber(length, 1)} meter`}
+          direction={[0.5, 0.3, 1]}
+          distance={17}
+          label={
+            view === "cutaway"
+              ? `Mesin penarik Czochralski dipotong, tahap ${phase.name}, panjang ingot ${formatNumber(length, 1)} meter`
+              : "Mesin penarik Czochralski utuh: ruang tungku berkubah, ruang tarik yang tinggi, dan kepala penarik di atas"
+          }
         >
-          <Puller speed={speed} run={run} instant={reducedMotion} onProgress={setProgress} />
+          <group position={[0, -1.7, 0]}>
+            <CzChamber cutaway={view === "cutaway"} labels={view === "closed"} />
+            <Puller speed={speed} run={run} instant={reducedMotion} labels={view === "cutaway"} onProgress={setProgress} />
+          </group>
         </SceneCanvas>
         <p className="pointer-events-none absolute bottom-2 right-3 text-[11px] text-white/55">
           Seret untuk memutar
         </p>
       </div>
       <div className="space-y-4 p-4 sm:p-5">
+        <ControlRow label="Tampilan">
+          <Chip active={view === "cutaway"} onClick={() => setView("cutaway")}>
+            Potongan
+          </Chip>
+          <Chip active={view === "closed"} onClick={() => setView("closed")}>
+            Alat utuh
+          </Chip>
+        </ControlRow>
         <Slider
           label="Kecepatan tarik"
           value={speed}
@@ -176,7 +214,9 @@ export default function CzochralskiExplorer() {
         </button>
       </div>
       <figcaption className="border-t border-line px-4 py-3 text-sm text-muted sm:px-5">
-        Gambar skematis dan dipercepat. Penarikan yang sebenarnya makan waktu
+        Bentuk luar mengikuti mesin penarik Czochralski industri: ruang tungku
+        berpendingin air, ruang tarik yang tinggi, dan kepala penarik di atas.
+        Proses dipercepat. Penarikan yang sebenarnya makan waktu
         satu sampai dua hari. Hubungan kecepatan tarik dan diameter di sini
         disederhanakan: menarik lebih cepat menghasilkan kristal lebih kurus.
       </figcaption>

@@ -7,6 +7,7 @@ import { ContactShadows, Environment, Lightformer, OrbitControls } from "@react-
 import { Bloom, EffectComposer, ToneMapping } from "@react-three/postprocessing";
 import { ToneMappingMode } from "postprocessing";
 import { useInView } from "@/lib/useInView";
+import { GLOW_THRESHOLD } from "./glow";
 import { SceneBoundary, SceneFallback } from "./SceneBoundary";
 
 function CameraDistance({ distance }: { distance: number }) {
@@ -27,10 +28,10 @@ function CameraDistance({ distance }: { distance: number }) {
 function Studio() {
   return (
     <Environment resolution={256} frames={1} environmentIntensity={0.85}>
-      <Lightformer form="rect" intensity={2.2} position={[0, 6, 0]} rotation-x={Math.PI / 2} scale={[12, 6, 1]} />
-      <Lightformer form="rect" intensity={3} color="#fff1df" position={[6, 2, 3]} rotation-y={-Math.PI / 2.4} scale={[4, 6, 1]} />
-      <Lightformer form="rect" intensity={2.4} color="#9fb2ff" position={[-6, 1, -4]} rotation-y={Math.PI / 3} scale={[3, 8, 1]} />
-      <Lightformer form="ring" intensity={1.2} color="#c7d2ff" position={[0, 1, 8]} scale={3} />
+      <Lightformer form="rect" intensity={1.3} position={[0, 6, 0]} rotation-x={Math.PI / 2} scale={[12, 6, 1]} />
+      <Lightformer form="rect" intensity={1.5} color="#fff1df" position={[6, 2, 3]} rotation-y={-Math.PI / 2.4} scale={[4, 6, 1]} />
+      <Lightformer form="rect" intensity={0.8} color="#9fb2ff" position={[-6, 1, -4]} rotation-y={Math.PI / 3} scale={[3, 8, 1]} />
+      <Lightformer form="ring" intensity={0.8} color="#c7d2ff" position={[0, 1, 8]} scale={3} />
       <Lightformer form="rect" intensity={0.35} color="#1a2550" position={[0, -5, 0]} rotation-x={-Math.PI / 2} scale={[20, 20, 1]} />
     </Environment>
   );
@@ -150,8 +151,8 @@ export function SceneCanvas({
         >
           <Studio />
           <ambientLight intensity={0.35} />
-          <directionalLight position={[4, 7, 5]} intensity={1.6} color="#fff4e8" />
-          <directionalLight position={[-5, 3, -6]} intensity={1.1} color="#a9b8ff" />
+          <directionalLight position={[4, 7, 5]} intensity={1.4} color="#fff4e8" />
+          <directionalLight position={[-5, 3, -6]} intensity={0.45} color="#a9b8ff" />
           <CameraDistance distance={distance} />
           <group ref={model}>{children}</group>
           {shadow && <GroundShadow target={model} />}
@@ -166,11 +167,11 @@ export function SceneCanvas({
           />
           {/*
             Glow for whatever emits energy: carriers, evaporated atoms, beams,
-            lasers, hot heaters. Threshold 1 means only colours lifted above 1
-            with glow() and toneMapped={false} bloom; the rest is untouched.
+            lasers, hot heaters. Only colours lifted past GLOW_THRESHOLD with
+            glow() and toneMapped={false} bloom; the rest is untouched.
           */}
           <EffectComposer multisampling={lowPower ? 0 : 4}>
-            <Bloom mipmapBlur luminanceThreshold={1} luminanceSmoothing={0.15} intensity={0.85} radius={0.7} levels={lowPower ? 5 : 7} />
+            <Bloom mipmapBlur luminanceThreshold={GLOW_THRESHOLD} luminanceSmoothing={0.08} intensity={0.85} radius={0.7} levels={lowPower ? 5 : 7} />
             {/* The composer renders off-screen, where three skips tone mapping; apply the same ACES curve here so colours match the scenes without bloom. */}
             <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
           </EffectComposer>

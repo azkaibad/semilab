@@ -9,17 +9,15 @@ import {
   cvdReactionRate as reactionRate,
   CVD_TRANSPORT_LIMIT as TRANSPORT_LIMIT,
 } from "@/lib/physics/processing";
+import { CvdFurnace, TUBE_HALF, TUBE_RADIUS } from "./CvdFurnace";
 import { SceneCanvas } from "./SceneCanvas";
 import { TextSprite } from "./TextSprite";
-import { Slider, Stat } from "./controls";
+import { Chip, ControlRow, Slider, Stat } from "./controls";
 import { formatNumber } from "@/lib/format";
 import { SCENE } from "@/lib/palette";
 
-const TUBE_HALF = 2.6;
-const TUBE_RADIUS = 0.9;
 const GAS = 70;
 const BYPRODUCT = 30;
-const WAFERS = 9;
 
 function Flow({ moving, speed }: { moving: boolean; speed: number }) {
   const gas = useRef<THREE.Group>(null);
@@ -73,33 +71,15 @@ function Flow({ moving, speed }: { moving: boolean; speed: number }) {
   );
 }
 
-function Furnace({ heat }: { heat: number }) {
+/** Labels for what happens inside the tube, shown in cutaway view. */
+function ProcessLabels() {
   return (
-    <group>
-      <mesh rotation={[0, 0, Math.PI / 2]}>
-        <cylinderGeometry args={[TUBE_RADIUS, TUBE_RADIUS, TUBE_HALF * 2, 40, 1, true]} />
-        <meshStandardMaterial color="#bfe3ff" transparent opacity={0.13} depthWrite={false} side={2} />
-      </mesh>
-      {Array.from({ length: 7 }, (_, i) => (
-        <mesh key={i} position={[-1.8 + i * 0.6, 0, 0]} rotation={[0, Math.PI / 2, 0]}>
-          <torusGeometry args={[TUBE_RADIUS + 0.14, 0.05, 10, 48]} />
-          <meshStandardMaterial color="#ff8a3c" emissive="#ff5a00" emissiveIntensity={0.3 + heat * 2.2} toneMapped={false} />
-        </mesh>
-      ))}
-      {Array.from({ length: WAFERS }, (_, i) => (
-        <mesh key={i} position={[-1.4 + i * 0.35, 0.05, 0]} rotation={[0, 0, Math.PI / 2]}>
-          <cylinderGeometry args={[0.58, 0.58, 0.03, 40]} />
-          <meshStandardMaterial color="#8892b8" metalness={0.5} roughness={0.3} />
-        </mesh>
-      ))}
-      <mesh position={[0, -0.6, 0]}>
-        <boxGeometry args={[3.3, 0.08, 0.5]} />
-        <meshStandardMaterial color={SCENE.silver} transparent opacity={0.6} />
-      </mesh>
-      <TextSprite text="gas masuk" position={[-TUBE_HALF - 0.1, 1.25, 0]} height={0.26} color={SCENE.cyan} />
-      <TextSprite text="ke pompa" position={[TUBE_HALF + 0.1, 1.25, 0]} height={0.26} color={SCENE.slateLight} />
-      <TextSprite text="pemanas" position={[0, -1.4, 0]} height={0.26} color="#ff8a3c" />
-    </group>
+    <>
+      <TextSprite text="gas masuk" position={[-TUBE_HALF - 0.1, 1.25, 0.9]} height={0.24} color={SCENE.cyan} />
+      <TextSprite text="ke pompa" position={[TUBE_HALF + 0.1, 1.25, 0.9]} height={0.24} color={SCENE.slateLight} />
+      <TextSprite text="kumparan pemanas" position={[0, -1.25, 1.2]} height={0.24} color="#ff8a3c" />
+      <TextSprite text="wafer di perahu kuarsa" position={[0, 0.95, 0.9]} height={0.22} color="#cbd5e1" />
+    </>
   );
 }
 
@@ -158,6 +138,7 @@ function RatePlot({ celsius }: { celsius: number }) {
 
 export default function CvdExplorer() {
   const [celsius, setCelsius] = useState(620);
+  const [view, setView] = useState<"cutaway" | "closed">("cutaway");
   const reducedMotion = usePrefersReducedMotion();
   const rate = growthRate(celsius);
   const reactionLimited = reactionRate(celsius) < TRANSPORT_LIMIT;
@@ -168,12 +149,19 @@ export default function CvdExplorer() {
       <div className="grid sm:grid-cols-5">
         <div className="relative aspect-[4/3] bg-scene sm:col-span-3">
           <SceneCanvas
-            direction={[0.35, 0.3, 1]}
-            distance={9.5}
-            label={`Tungku tabung LPCVD pada ${celsius} derajat Celsius dengan wafer berdiri berjajar`}
+            direction={[0.35, 0.42, 1]}
+            distance={11.2}
+            label={
+              view === "cutaway"
+                ? `Tungku LPCVD horizontal dipotong pada ${celsius} derajat Celsius: kumparan pemanas, tabung kuarsa, dan wafer berdiri di perahu kuarsa`
+                : `Tungku LPCVD horizontal utuh: lemari pemanas, pintu muat dengan jalur gas, dan saluran ke pompa`
+            }
           >
-            <Furnace heat={(celsius - T_MIN) / (T_MAX - T_MIN)} />
-            <Flow moving={!reducedMotion} speed={1.1} />
+            <group position={[0.2, 0.6, 0]}>
+              <CvdFurnace heat={(celsius - T_MIN) / (T_MAX - T_MIN)} cutaway={view === "cutaway"} labels={view === "closed"} />
+              {view === "cutaway" && <ProcessLabels />}
+              <Flow moving={!reducedMotion} speed={1.1} />
+            </group>
           </SceneCanvas>
           <p className="pointer-events-none absolute bottom-2 right-3 text-[11px] text-white/55">
             Seret untuk memutar
@@ -185,6 +173,14 @@ export default function CvdExplorer() {
       </div>
 
       <div className="space-y-4 p-4 sm:p-5">
+        <ControlRow label="Tampilan">
+          <Chip active={view === "cutaway"} onClick={() => setView("cutaway")}>
+            Potongan
+          </Chip>
+          <Chip active={view === "closed"} onClick={() => setView("closed")}>
+            Alat utuh
+          </Chip>
+        </ControlRow>
         <Slider
           label="Suhu tungku"
           value={celsius}
@@ -213,7 +209,9 @@ export default function CvdExplorer() {
         </p>
       </div>
       <figcaption className="border-t border-line px-4 py-3 text-sm text-muted sm:px-5">
-        Model sederhana untuk polisilikon dari gas silana. Garis putus-putus
+        Bentuk luar mengikuti tungku LPCVD horizontal yang umum: lemari pemanas,
+        tabung kuarsa, pintu muat dengan pengatur aliran gas, dan saluran ke
+        pompa. Model laju sederhana untuk polisilikon dari gas silana. Garis putus-putus
         adalah dua batas laju, dan kurva biru adalah gabungannya. Angka laju
         adalah nilai yang umum, bukan data satu tungku.
       </figcaption>

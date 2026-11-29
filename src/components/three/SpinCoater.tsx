@@ -5,6 +5,8 @@ import { useFrame } from "@react-three/fiber";
 import type * as THREE from "three";
 import { usePrefersReducedMotion } from "@/lib/progress";
 import { SceneCanvas } from "./SceneCanvas";
+import { SpinCoaterBody } from "./SpinCoaterTool";
+import { TextSprite } from "./TextSprite";
 import { Chip, ControlRow, Slider, Stat } from "./controls";
 import { formatNumber } from "@/lib/format";
 import { SCENE } from "@/lib/palette";
@@ -35,6 +37,7 @@ function Coater({
   finalHeight,
   run,
   instant,
+  cutaway,
   onPhase,
 }: {
   rpm: number;
@@ -42,6 +45,8 @@ function Coater({
   finalHeight: number;
   run: number;
   instant: boolean;
+  /** Cutaway view: lid open, bowl cut, process labels shown. */
+  cutaway: boolean;
   onPhase: (phase: Phase) => void;
 }) {
   const spinner = useRef<THREE.Group>(null);
@@ -80,22 +85,26 @@ function Coater({
 
   return (
     <group position={[0, -0.3, 0]}>
-      <mesh position={[0, -0.9, 0]}>
-        <cylinderGeometry args={[0.16, 0.16, 1.2, 20]} />
+      <SpinCoaterBody cutaway={cutaway} labels={!cutaway} />
+      <mesh position={[0, -0.45, 0]}>
+        <cylinderGeometry args={[0.16, 0.16, 0.4, 20]} />
         <meshStandardMaterial color="#8892a6" metalness={0.7} roughness={0.3} />
       </mesh>
-      <mesh position={[0, -1.55, 0]}>
-        <cylinderGeometry args={[2.1, 2.1, 0.12, 48]} />
-        <meshStandardMaterial color="#252b40" roughness={0.8} />
-      </mesh>
+      {cutaway && (
+        <>
+          <TextSprite text="nosel penetes" position={[-1.0, 1.35, 0.3]} height={0.24} color="#e2e8f0" />
+          <TextSprite text="chuck vakum" position={[-2.3, -0.3, 1.2]} height={0.24} color="#e2e8f0" />
+          <TextSprite text="mangkuk penampung" position={[2.6, 0.55, 1.3]} height={0.24} color="#e2e8f0" />
+        </>
+      )}
       <group ref={spinner}>
         <mesh position={[0, -0.16, 0]}>
           <cylinderGeometry args={[0.6, 0.5, 0.26, 32]} />
           <meshStandardMaterial color={SCENE.steel} metalness={0.7} roughness={0.3} />
         </mesh>
         <mesh>
-          <cylinderGeometry args={[WAFER_RADIUS, WAFER_RADIUS, 0.05, 64]} />
-          <meshStandardMaterial color="#7b86ad" metalness={0.6} roughness={0.25} />
+          <cylinderGeometry args={[WAFER_RADIUS, WAFER_RADIUS, 0.05, 96]} />
+          <meshStandardMaterial color="#5a6585" metalness={0.75} roughness={0.2} />
         </mesh>
         {/* A mark near the edge so the rotation is visible. */}
         <mesh position={[WAFER_RADIUS - 0.2, 0.03, 0]}>
@@ -171,6 +180,7 @@ export default function SpinCoater() {
   const [liquid, setLiquid] = useState(1);
   const [run, setRun] = useState(0);
   const [phase, setPhase] = useState<Phase>("Teteskan");
+  const [view, setView] = useState<"cutaway" | "closed">("cutaway");
   const reducedMotion = usePrefersReducedMotion();
 
   const nm = thickness(LIQUIDS[liquid].factor, rpm);
@@ -182,17 +192,24 @@ export default function SpinCoater() {
       <div className="grid sm:grid-cols-5">
         <div className="relative aspect-[4/3] bg-scene sm:col-span-3">
           <SceneCanvas
-            direction={[0.5, 0.6, 1]}
-            distance={7.5}
-            label={`Spin coater pada ${rpm} rpm, tahap ${phase}`}
+            direction={[0.5, 0.75, 1]}
+            distance={10.5}
+            label={
+              view === "cutaway"
+                ? `Spin coater dengan tutup terbuka pada ${rpm} rpm, tahap ${phase}`
+                : "Spin coater utuh: lemari dengan panel kendali, mangkuk penampung, dan tutup bening"
+            }
           >
-            <Coater
-              rpm={rpm}
-              finalHeight={0.008 + (nm / 8000) * 0.04}
-              run={run}
-              instant={reducedMotion}
-              onPhase={setPhase}
-            />
+            <group position={[0, 0, 0]}>
+              <Coater
+                rpm={rpm}
+                finalHeight={0.008 + (nm / 8000) * 0.04}
+                run={run}
+                instant={reducedMotion}
+                cutaway={view === "cutaway"}
+                onPhase={setPhase}
+              />
+            </group>
           </SceneCanvas>
           <p className="pointer-events-none absolute bottom-2 right-3 text-[11px] text-white/55">
             Seret untuk memutar
@@ -204,6 +221,14 @@ export default function SpinCoater() {
       </div>
 
       <div className="space-y-4 p-4 sm:p-5">
+        <ControlRow label="Tampilan">
+          <Chip active={view === "cutaway"} onClick={() => setView("cutaway")}>
+            Tutup terbuka
+          </Chip>
+          <Chip active={view === "closed"} onClick={() => setView("closed")}>
+            Alat utuh
+          </Chip>
+        </ControlRow>
         <Slider
           label="Kecepatan putar"
           value={rpm}
@@ -238,7 +263,9 @@ export default function SpinCoater() {
         </button>
       </div>
       <figcaption className="border-t border-line px-4 py-3 text-sm text-muted sm:px-5">
-        Tebal lapisan pada model 3D sangat dilebih-lebihkan. Hubungan tebal
+        Bentuk luar mengikuti spin coater meja yang umum: lemari dengan panel
+        kendali, mangkuk penampung, dan tutup bening. Tebal lapisan pada model
+        3D sangat dilebih-lebihkan. Hubungan tebal
         terhadap kecepatan putar mengikuti aturan satu per akar kecepatan,
         dengan tetapan yang mewakili photoresist yang umum.
       </figcaption>
