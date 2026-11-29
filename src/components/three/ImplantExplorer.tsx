@@ -4,22 +4,18 @@ import { useMemo, useRef, useState } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { usePrefersReducedMotion } from "@/lib/progress";
-import { Scientific } from "@/lib/semiconductor";
+import { Scientific, formatNumber } from "@/lib/format";
 import { SceneCanvas } from "./SceneCanvas";
 import { TextSprite } from "./TextSprite";
 import { Chip, ControlRow, Slider, Stat } from "./controls";
+import { SCENE } from "@/lib/palette";
+import { DOPANTS, implantProfile } from "@/lib/physics/processing";
 
 const IONS = 36;
 const REJECTED = 10;
 const BEAM_Y = 0.6;
 const WAFER_X = 2.6;
 
-/** Projected range and straggle in µm for an energy in keV (rough fits for silicon). */
-const DOPANTS = [
-  { name: "Boron", range: 0.0031, straggle: 0.007 },
-  { name: "Fosfor", range: 0.00123, straggle: 0.0046 },
-  { name: "Arsen", range: 0.00058, straggle: 0.0021 },
-];
 /** Doping already present in the wafer, cm⁻³. */
 const BACKGROUND = 1e15;
 
@@ -75,7 +71,7 @@ function Beamline({ moving, speed }: { moving: boolean; speed: number }) {
     <group position={[0, -0.1, 0]}>
       <mesh position={[-2.6, -1.25, 0]}>
         <boxGeometry args={[0.6, 0.45, 0.6]} />
-        <meshStandardMaterial color="#f5a524" emissive="#f5a524" emissiveIntensity={0.5} />
+        <meshStandardMaterial color={SCENE.amber} emissive={SCENE.amber} emissiveIntensity={0.5} />
       </mesh>
       <mesh position={[-2.35, 0.5, 0]}>
         <boxGeometry args={[1.0, 1.0, 0.5]} />
@@ -84,19 +80,19 @@ function Beamline({ moving, speed }: { moving: boolean; speed: number }) {
       {[0.16, -0.16].map((offset) => (
         <mesh key={offset} position={[-1.5, BEAM_Y + offset * 1.6, 0]}>
           <boxGeometry args={[0.06, 0.34, 0.6]} />
-          <meshStandardMaterial color="#c9ced9" metalness={0.7} roughness={0.3} />
+          <meshStandardMaterial color={SCENE.steel} metalness={0.7} roughness={0.3} />
         </mesh>
       ))}
       {[-1.0, -0.7, -0.4, -0.1].map((x) => (
         <mesh key={x} position={[x, BEAM_Y, 0]} rotation={[0, Math.PI / 2, 0]}>
           <torusGeometry args={[0.3, 0.05, 10, 32]} />
-          <meshStandardMaterial color="#8296ff" metalness={0.5} roughness={0.3} />
+          <meshStandardMaterial color={SCENE.indigo} metalness={0.5} roughness={0.3} />
         </mesh>
       ))}
       {[0.42, -0.42].map((offset) => (
         <mesh key={offset} position={[0.6, BEAM_Y + offset, 0]}>
           <boxGeometry args={[0.5, 0.05, 0.5]} />
-          <meshStandardMaterial color="#34d399" metalness={0.4} roughness={0.4} />
+          <meshStandardMaterial color={SCENE.green} metalness={0.4} roughness={0.4} />
         </mesh>
       ))}
       <mesh position={[WAFER_X + 0.04, BEAM_Y, 0]} rotation={[0, 0, Math.PI / 2]}>
@@ -107,7 +103,7 @@ function Beamline({ moving, speed }: { moving: boolean; speed: number }) {
         {Array.from({ length: IONS }, (_, i) => (
           <mesh key={i}>
             <sphereGeometry args={[0.04, 10, 10]} />
-            <meshBasicMaterial color="#5ad1ff" toneMapped={false} />
+            <meshBasicMaterial color={SCENE.cyan} toneMapped={false} />
           </mesh>
         ))}
       </group>
@@ -119,32 +115,31 @@ function Beamline({ moving, speed }: { moving: boolean; speed: number }) {
           </mesh>
         ))}
       </group>
-      <TextSprite text="sumber ion" position={[-2.6, -1.75, 0]} height={0.24} color="#f5a524" />
+      <TextSprite text="sumber ion" position={[-2.6, -1.75, 0]} height={0.24} color={SCENE.amber} />
       <TextSprite text="magnet penyaring" position={[-2.2, 1.45, 0]} height={0.24} color="#fca5a5" />
-      <TextSprite text="pemercepat" position={[-0.55, 0.05, 0]} height={0.24} color="#8296ff" />
-      <TextSprite text="pemindai" position={[0.6, 1.3, 0]} height={0.24} color="#34d399" />
-      <TextSprite text="wafer" position={[WAFER_X, -0.45, 0]} height={0.24} color="#aab4d4" />
+      <TextSprite text="pemercepat" position={[-0.55, 0.05, 0]} height={0.24} color={SCENE.indigo} />
+      <TextSprite text="pemindai" position={[0.6, 1.3, 0]} height={0.24} color={SCENE.green} />
+      <TextSprite text="wafer" position={[WAFER_X, -0.45, 0]} height={0.24} color={SCENE.wafer} />
     </group>
   );
 }
 
 function Profile({
   range,
-  sigma,
-  peak,
   junction,
+  at,
 }: {
   range: number;
-  sigma: number;
-  peak: number;
   junction: number;
+  /** Concentration at a depth in µm, cm⁻³. */
+  at: (depth: number) => number;
 }) {
   const x = (depth: number) => 44 + (depth / 1.2) * 240;
   const y = (concentration: number) =>
     150 - ((Math.log10(Math.max(concentration, 1e14)) - 14) / 7) * 134;
   const path = Array.from({ length: 121 }, (_, i) => {
     const depth = (i / 120) * 1.2;
-    const value = peak * Math.exp(-((depth - range) ** 2) / (2 * sigma * sigma));
+    const value = at(depth);
     return `${i === 0 ? "M" : "L"}${x(depth).toFixed(1)},${y(value).toFixed(1)}`;
   }).join(" ");
 
@@ -186,9 +181,6 @@ function Profile({
   );
 }
 
-const format = (value: number, digits = 2) =>
-  value.toLocaleString("id-ID", { maximumFractionDigits: digits });
-
 export default function ImplantExplorer() {
   const [dopant, setDopant] = useState(0);
   const [energy, setEnergy] = useState(80);
@@ -196,19 +188,19 @@ export default function ImplantExplorer() {
   const [spread, setSpread] = useState(0);
   const reducedMotion = usePrefersReducedMotion();
 
-  const { range: perKev, straggle } = DOPANTS[dopant];
-  const range = perKev * energy;
-  // Annealing adds diffusion: variances add.
-  const sigma = Math.hypot(straggle * Math.sqrt(energy), spread);
   const dose = 10 ** doseExponent;
-  const peak = dose / (Math.sqrt(2 * Math.PI) * sigma * 1e-4);
-  const junction =
-    peak > BACKGROUND ? range + sigma * Math.sqrt(2 * Math.log(peak / BACKGROUND)) : 0;
+  const { range, peak, junction, at } = implantProfile(
+    DOPANTS[dopant],
+    energy,
+    dose,
+    BACKGROUND,
+    spread,
+  );
 
   return (
     <figure className="my-8 overflow-hidden rounded-2xl border border-line bg-surface shadow-sm">
       <div className="grid sm:grid-cols-5">
-        <div className="relative aspect-[4/3] bg-[#0b1020] sm:col-span-3">
+        <div className="relative aspect-[4/3] bg-scene sm:col-span-3">
           <SceneCanvas
             direction={[0.2, 0.25, 1]}
             distance={7.8}
@@ -221,7 +213,7 @@ export default function ImplantExplorer() {
           </p>
         </div>
         <div className="aspect-[4/3] bg-bg p-2 sm:col-span-2 sm:aspect-auto">
-          <Profile range={range} sigma={sigma} peak={peak} junction={junction} />
+          <Profile range={range} junction={junction} at={at} />
         </div>
       </div>
 
@@ -265,7 +257,7 @@ export default function ImplantExplorer() {
           display={spread === 0 ? "Belum" : spread < 0.07 ? "Singkat" : spread < 0.14 ? "Sedang" : "Lama"}
         />
         <dl className="grid grid-cols-3 gap-2">
-          <Stat label="Kedalaman puncak" value={`${format(range)} µm`} />
+          <Stat label="Kedalaman puncak" value={`${formatNumber(range, 2)} µm`} />
           <Stat
             label="Konsentrasi puncak"
             value={
@@ -274,7 +266,7 @@ export default function ImplantExplorer() {
               </>
             }
           />
-          <Stat label="Kedalaman sambungan" value={junction > 0 ? `${format(junction)} µm` : "—"} />
+          <Stat label="Kedalaman sambungan" value={junction > 0 ? `${formatNumber(junction, 2)} µm` : "—"} />
         </dl>
         <p className="flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted">
           <span>Titik biru: ion dopan yang lolos</span>

@@ -8,6 +8,8 @@ import { usePrefersReducedMotion } from "@/lib/progress";
 import { SceneCanvas } from "./SceneCanvas";
 import { TextSprite } from "./TextSprite";
 import { Chip, ControlRow, Slider, Stat } from "./controls";
+import { formatNumber } from "@/lib/format";
+import { SCENE } from "@/lib/palette";
 
 const HX = 1.6;
 const HY = 1.5;
@@ -16,7 +18,7 @@ const SOURCE_Y = -HY + 0.22;
 const ATOMS = 60;
 const IONS = 26;
 const RING = 0.55;
-const FILM_COLOR = "#f5a524";
+const FILM_COLOR = SCENE.amber;
 const ION_COLOR = "#c084fc";
 
 type Method = "thermal" | "ebeam" | "sputter";
@@ -175,9 +177,9 @@ function Tool({ method, variant, power }: { method: Method; variant: Variant; po
       </lineSegments>
       <mesh position={[0, HY - 0.04, 0]}>
         <boxGeometry args={[2, 0.08, 1.6]} />
-        <meshStandardMaterial color="#aab4d4" metalness={0.4} roughness={0.4} />
+        <meshStandardMaterial color={SCENE.wafer} metalness={0.4} roughness={0.4} />
       </mesh>
-      <TextSprite text="substrat" position={[0, HY + 0.3, 0]} height={0.26} color="#aab4d4" />
+      <TextSprite text="substrat" position={[0, HY + 0.3, 0]} height={0.26} color={SCENE.wafer} />
 
       {method === "thermal" && (
         <>
@@ -188,7 +190,7 @@ function Tool({ method, variant, power }: { method: Method; variant: Variant; po
           {[-0.6, 0.6].map((x) => (
             <mesh key={x} position={[x, -HY + 0.08, 0]}>
               <cylinderGeometry args={[0.09, 0.09, 0.2, 16]} />
-              <meshStandardMaterial color="#c9ced9" metalness={0.7} roughness={0.3} />
+              <meshStandardMaterial color={SCENE.steel} metalness={0.7} roughness={0.3} />
             </mesh>
           ))}
           <mesh position={[0, SOURCE_Y - 0.02, 0]}>
@@ -215,9 +217,9 @@ function Tool({ method, variant, power }: { method: Method; variant: Variant; po
           </mesh>
           <mesh>
             <tubeGeometry args={[beam, 40, 0.012 + power * 0.02, 8, false]} />
-            <meshBasicMaterial color="#5ad1ff" toneMapped={false} />
+            <meshBasicMaterial color={SCENE.cyan} toneMapped={false} />
           </mesh>
-          <TextSprite text="berkas elektron" position={[-1.05, -HY + 1.15, 0]} height={0.24} color="#5ad1ff" />
+          <TextSprite text="berkas elektron" position={[-1.05, -HY + 1.15, 0]} height={0.24} color={SCENE.cyan} />
           <TextSprite text="krusibel tembaga" position={[0.2, -HY - 0.3, 0]} height={0.26} color="#d99a5b" />
         </>
       )}
@@ -267,9 +269,6 @@ const VARIANTS: { id: Variant; label: string }[] = [
   { id: "rf", label: "RF" },
   { id: "magnetron", label: "Magnetron" },
 ];
-
-const format = (value: number) =>
-  value.toLocaleString("id-ID", { maximumFractionDigits: value < 1 ? 2 : 1 });
 
 function describe(method: Method, variant: Variant, power: number) {
   if (method === "thermal") {
@@ -328,7 +327,7 @@ export default function PvdExplorer() {
 
   return (
     <figure className="my-8 overflow-hidden rounded-2xl border border-line bg-surface shadow-sm">
-      <div className="relative aspect-[4/3] w-full bg-[#0b1020] sm:aspect-[16/9]">
+      <div className="relative aspect-[4/3] w-full bg-scene sm:aspect-[16/9]">
         <SceneCanvas
           direction={[0.45, 0.25, 1]}
           distance={8.4}
@@ -374,7 +373,7 @@ export default function PvdExplorer() {
           display={`${Math.round(power * 100)}%`}
         />
         <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-          <Stat label="Laju deposisi kira-kira" value={`${format(info.rate)} nm/s`} />
+          <Stat label="Laju deposisi kira-kira" value={`${formatNumber(info.rate, info.rate < 1 ? 2 : 1)} nm/s`} />
           <Stat label="Tekanan kerja" value={info.pressure} />
           <Stat label="Energi atom saat tiba" value={<span className="text-sm">{info.energy}</span>} />
           <Stat label="Bahan yang cocok" value={<span className="text-sm">{info.materials}</span>} />

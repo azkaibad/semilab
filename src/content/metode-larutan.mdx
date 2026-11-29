@@ -1,0 +1,169 @@
+---
+objectives:
+  - Menjelaskan tahap-tahap spin coating dan apa yang menentukan tebal lapisan
+  - Menjelaskan urutan proses sol-gel dari larutan sampai film oksida
+  - Menjelaskan cara kerja dip coating
+  - Membandingkan metode larutan dengan metode vakum
+quiz:
+  - question: Apa yang terjadi pada tebal lapisan kalau kecepatan putar spin coater dinaikkan?
+    options:
+      - Makin tebal
+      - Makin tipis
+      - Tidak berubah
+      - Menjadi tidak rata
+    answer: 2
+    explanation: Gaya sentrifugal yang lebih besar melempar lebih banyak cairan keluar dari wafer, sehingga lapisan yang tersisa lebih tipis.
+  - question: Kecepatan putar dinaikkan menjadi empat kali. Tebal lapisan menjadi kira-kira…
+    options:
+      - setengahnya
+      - seperempatnya
+      - dua kalinya
+      - seperenam belasnya
+    answer: 1
+    explanation: Tebal berbanding terbalik dengan akar kecepatan putar. Akar dari empat adalah dua, jadi tebalnya menjadi setengah.
+  - question: Urutan mana yang benar untuk proses sol-gel?
+    options:
+      - Gel, sol, pemanasan, pelapisan
+      - Pemanasan, sol, gel, pelapisan
+      - Sol, pelapisan dan pembentukan gel, pengeringan, pemanasan
+      - Pelapisan, pemanasan, sol, gel
+    answer: 3
+    explanation: Larutan (sol) dilapiskan ke substrat, berubah menjadi jaringan padat berisi cairan (gel), dikeringkan, lalu dipanaskan sampai menjadi oksida yang rapat.
+  - question: Pada dip coating, apa akibat menarik substrat lebih cepat?
+    options:
+      - Lapisan lebih tipis
+      - Lapisan tidak terbentuk
+      - Tebal lapisan tidak berubah
+      - Lapisan lebih tebal
+    answer: 4
+    explanation: Cairan yang terseret naik tidak sempat mengalir turun kembali, sehingga lebih banyak yang tertinggal di substrat.
+  - question: Apa kelemahan utama metode larutan dibanding metode vakum?
+    options:
+      - Alatnya jauh lebih mahal
+      - Kemurnian film dan kendali tebal untuk lapisan yang sangat tipis lebih sulit dicapai
+      - Tidak bisa dipakai untuk substrat besar
+      - Selalu membutuhkan suhu di atas 1.000 °C
+    answer: 2
+    explanation: Sisa pelarut dan bahan organik bisa tertinggal di dalam film, dan lapisan beberapa nanometer sulit dibuat seragam. Sebaliknya, biaya dan kesederhanaannya adalah keunggulan.
+---
+
+## Lapisan tipis tanpa ruang vakum
+
+PVD dan CVD membutuhkan ruang vakum, pompa, dan catu daya, dengan harga yang mahal. Ada cara yang jauh lebih sederhana: larutkan bahan ke dalam cairan, lapiskan cairan itu ke substrat, lalu hilangkan pelarutnya. Yang tertinggal adalah lapisan tipis bahan padat.
+
+Semua **metode larutan** punya tiga langkah yang sama: membuat larutan, melapiskannya menjadi lapisan basah yang rata, lalu mengeringkan dan memanaskannya. Yang membedakan satu metode dari yang lain adalah cara melapiskan cairannya.
+
+Metode ini tidak kalah penting dari metode vakum. Lapisan photoresist pada setiap langkah fotolitografi (Bab 18) dibuat dengan spin coating, sehingga setiap chip yang pernah dibuat sudah melewati proses ini puluhan kali.
+
+## Spin coating
+
+Pada **spin coating**, cairan diteteskan ke tengah substrat, lalu substrat diputar dengan kecepatan ribuan putaran per menit. Tekan tombol pada model di bawah, lalu coba kecepatan dan kekentalan yang berbeda.
+
+<SpinCoater />
+
+Prosesnya berlangsung dalam empat tahap:
+
+1. **Penetesan.** Cairan diteteskan di tengah, dalam jumlah yang jauh lebih banyak daripada yang akan tertinggal.
+2. **Penyebaran.** Substrat dipercepat. Gaya sentrifugal mendorong cairan ke tepi, dan lebih dari 90% cairan terlempar keluar.
+3. **Penipisan.** Lapisan yang tersisa terus mengalir ke luar dan menipis. Makin tipis lapisannya, makin lambat alirannya, karena gesekan dengan substrat makin terasa.
+4. **Penguapan.** Pelarut menguap dan cairan makin kental sampai berhenti mengalir. Tebal lapisan terkunci.
+
+Tebal akhir ditentukan oleh tarik-menarik antara gaya sentrifugal yang menipiskan dan kekentalan yang menahan. Hubungannya dengan kecepatan putar $\omega$ adalah
+
+$$
+t \;\propto\; \frac{1}{\sqrt{\omega}}
+$$
+
+Menaikkan kecepatan putar empat kali hanya menipiskan lapisan menjadi setengahnya. Karena itu kecepatan putar dipakai untuk pengaturan halus, biasanya antara 1.000 dan 6.000 rpm. Untuk mengubah tebal dengan besar, yang diubah adalah kekentalan atau kepekatan larutannya.
+
+<Callout kind="penting">
+
+Tebal lapisan hampir tidak bergantung pada banyaknya cairan yang diteteskan atau lamanya putaran, asalkan cukup. Inilah yang membuat spin coating sangat mudah diulang: keseragaman tebal di seluruh wafer bisa lebih baik dari 1%.
+
+</Callout>
+
+Beberapa hal yang perlu diketahui dalam praktik:
+
+- Di tepi wafer, tegangan permukaan menahan cairan sehingga terbentuk tonjolan yang disebut **edge bead**. Tonjolan ini biasanya dibuang dengan semprotan pelarut.
+- Debu di permukaan menghalangi aliran dan meninggalkan jejak seperti ekor komet.
+- Setelah diputar, lapisan dipanaskan di atas pelat panas untuk mengusir sisa pelarut.
+- Spin coating hanya cocok untuk substrat yang rata dan tidak terlalu besar, dan sebagian besar bahannya terbuang.
+
+## Sol-gel
+
+Spin coating adalah cara melapiskan. **Sol-gel** adalah cara membuat larutannya, khususnya untuk film oksida seperti $\text{SiO}_2$, $\text{TiO}_2$, dan $\text{ZnO}$. Oksida tidak larut dalam pelarut biasa, jadi yang dilarutkan adalah senyawa lain yang nanti berubah menjadi oksida.
+
+1. **Sol.** Senyawa logam-organik, misalnya TEOS untuk silikon dioksida, dilarutkan dalam alkohol dengan sedikit air. Molekulnya bereaksi dengan air (hidrolisis), lalu mulai saling menyambung (kondensasi) menjadi partikel berukuran beberapa nanometer yang melayang di dalam cairan. Cairan ini disebut sol.
+2. **Pelapisan.** Sol dilapiskan ke substrat dengan spin coating atau dip coating.
+3. **Gel.** Saat pelarut menguap, partikel-partikel itu saling menyambung menjadi satu jaringan padat berpori yang masih berisi cairan. Inilah gel.
+4. **Pengeringan.** Sisa cairan diuapkan pada sekitar 100 sampai 150 °C. Lapisan menyusut banyak.
+5. **Pemanasan.** Pada 300 sampai 600 °C, sisa bahan organik terbakar habis, pori-pori menutup, dan lapisan menjadi oksida yang rapat. Pada suhu lebih tinggi, lapisan mengkristal.
+
+<Callout kind="analogi">
+
+Agar-agar dimulai sebagai cairan, lalu mengeras menjadi jaringan padat yang masih penuh air. Kalau dikeringkan, ia menyusut menjadi lembaran tipis yang keras. Sol-gel melewati perubahan yang sama, dengan hasil akhir berupa oksida.
+
+</Callout>
+
+Karena lapisan menyusut banyak, lapisan yang terlalu tebal akan retak saat dikeringkan. Satu kali pelapisan biasanya dibatasi sampai sekitar 100 nm. Untuk film yang lebih tebal, pelapisan dan pemanasan diulang beberapa kali.
+
+Kelebihan sol-gel adalah komposisinya mudah diatur. Menambahkan dopan cukup dengan mencampurkan sedikit senyawa lain ke dalam larutan, dan pencampurannya terjadi sampai tingkat molekul.
+
+## Dip coating
+
+Pada **dip coating**, substrat dicelupkan ke dalam larutan, lalu ditarik keluar tegak lurus dengan kecepatan tetap. Selapis cairan ikut terbawa di kedua sisi substrat.
+
+<DipCoating />
+
+Tebal lapisan ditentukan oleh perlombaan antara dua hal. Kekentalan cairan menyeretnya naik bersama substrat, sedangkan gravitasi dan tegangan permukaan menariknya turun kembali. Makin cepat substrat ditarik, makin sedikit waktu cairan untuk mengalir turun:
+
+$$
+t \;\propto\; U^{2/3}
+$$
+
+dengan $U$ kecepatan tarik. Arah pengaruhnya berlawanan dengan spin coating: di sini lebih cepat berarti lebih tebal.
+
+Dip coating melapisi kedua sisi sekaligus, bisa dipakai untuk benda yang tidak rata seperti tabung dan lensa, dan hampir tidak membuang bahan. Syaratnya, penarikan harus sangat halus. Getaran sekecil apa pun meninggalkan garis-garis mendatar pada lapisan.
+
+## Cara pelapisan lain
+
+Spin coating dan dip coating sulit dipakai untuk luas besar. Untuk produksi, ada cara lain dengan prinsip yang sama:
+
+- **Blade coating.** Sebilah pisau lurus digeser di atas substrat dengan celah tertentu dan meratakan cairan di belakangnya.
+- **Slot-die coating.** Cairan dipompa keluar dari celah sempit ke atas substrat yang bergerak. Tebalnya ditentukan oleh laju pompa, dan hampir tidak ada bahan yang terbuang.
+- **Spray coating.** Cairan disemprotkan sebagai kabut halus. Cocok untuk permukaan yang tidak rata.
+- **Pencetakan inkjet.** Tetesan kecil ditembakkan hanya ke tempat yang diinginkan, sehingga pola terbentuk langsung tanpa fotolitografi.
+
+Cara-cara ini bisa dijalankan pada lembaran plastik yang bergerak dari gulungan ke gulungan, seperti mesin cetak koran. Dari sinilah harapan akan sel surya dan elektronik lentur yang murah berasal.
+
+## Larutan atau vakum
+
+|   | Metode larutan | Metode vakum (PVD, CVD) |
+| --- | --- | --- |
+| Biaya alat | Rendah | Tinggi |
+| Kecepatan untuk luas besar | Tinggi | Sedang |
+| Kemurnian film | Sedang, sisa pelarut dan bahan organik bisa tertinggal | Tinggi |
+| Kerapatan film | Sering berpori | Rapat |
+| Kendali tebal di bawah 10 nm | Sulit | Baik, dan sangat baik dengan ALD |
+| Pelapisan parit sempit | Mengisi dan meratakan, tidak mengikuti bentuk | Bisa mengikuti bentuk |
+| Bahan yang cocok | Polimer, oksida, bahan organik, perovskit | Logam, semikonduktor, isolator bermutu tinggi |
+
+Keduanya saling melengkapi. Bahan organik dan polimer akan rusak kalau diuapkan, jadi hampir selalu dilapiskan dari larutan. Lapisan gate dan kontak logam pada chip menuntut kemurnian yang hanya bisa dicapai di dalam vakum. Banyak devais memakai keduanya: sel surya perovskit, misalnya, punya lapisan penyerap dari larutan dan elektroda logam dari evaporasi.
+
+## Penutup Bagian C
+
+Sekarang kita punya gambaran lengkap tentang cara membuat lapisan tipis: dari vakum dan pertumbuhan film sebagai dasar, sampai PVD, CVD, ALD, dan metode larutan sebagai alatnya.
+
+Tetapi sebuah lapisan yang menutupi seluruh wafer belum menjadi devais. Lapisan itu harus dibentuk menjadi pola, dan wafernya sendiri harus disiapkan, dioksidasi, dan didoping di tempat yang tepat. Itulah isi Bagian D, yang dimulai dari wafer dan ruangan tempat semuanya dikerjakan.
+
+## Rangkuman
+
+<Summary>
+
+- Metode larutan melapiskan bahan sebagai cairan lalu menghilangkan pelarutnya. Murah dan cepat, tanpa ruang vakum.
+- Spin coating memutar substrat sampai cairan menipis. Tebalnya berbanding terbalik dengan akar kecepatan putar dan sangat mudah diulang.
+- Sol-gel membuat film oksida dari larutan: sol, pelapisan, gel, pengeringan, lalu pemanasan.
+- Dip coating menarik substrat keluar dari larutan. Makin cepat ditarik, makin tebal lapisannya.
+- Metode larutan unggul dalam biaya dan luas, sedangkan metode vakum unggul dalam kemurnian, kerapatan, dan kendali tebal yang sangat tipis.
+
+</Summary>

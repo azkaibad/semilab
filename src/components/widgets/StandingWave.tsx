@@ -2,20 +2,18 @@
 
 import { useState } from "react";
 import { Chip, ControlRow, Slider, Stat } from "@/components/three/controls";
+import { formatNumber } from "@/lib/format";
+import { boxLevel } from "@/lib/physics/quantum";
 
 const LEVELS = [1, 2, 3, 4, 5];
-/** Ground-state energy of an electron in a 1 nm wide box, in eV: h² / (8 m L²). */
-const E1_AT_1NM = 0.376;
-
-const format = (value: number, digits = 2) =>
-  value.toLocaleString("id-ID", { maximumFractionDigits: digits });
 
 export function StandingWave() {
   const [n, setN] = useState(1);
   const [width, setWidth] = useState(1);
   const [showProbability, setShowProbability] = useState(false);
 
-  const e1 = E1_AT_1NM / (width * width);
+  /** Ground-state energy, eV; level n lies at n²·e1. */
+  const e1 = boxLevel(1, width);
   const boxLeft = 24;
   const boxWidth = 70 + ((width - 0.5) / 2.5) * 130;
   const baseline = showProbability ? 168 : 105;
@@ -37,7 +35,7 @@ export function StandingWave() {
       <svg
         viewBox="0 0 360 200"
         role="img"
-        aria-label={`Gelombang berdiri tingkat ${n} di dalam kotak selebar ${format(width)} nanometer`}
+        aria-label={`Gelombang berdiri tingkat ${n} di dalam kotak selebar ${formatNumber(width, 2)} nanometer`}
         className="w-full bg-bg"
       >
         {/* walls */}
@@ -53,7 +51,7 @@ export function StandingWave() {
         />
         <path d={path} fill="none" stroke="var(--accent)" strokeWidth="2.5" />
         <text x={boxLeft + boxWidth / 2} y="196" textAnchor="middle" fontSize="10" fill="var(--muted)">
-          lebar kotak L = {format(width)} nm
+          lebar kotak L = {formatNumber(width, 2)} nm
         </text>
 
         {/* energy ladder */}
@@ -98,7 +96,7 @@ export function StandingWave() {
           max={3}
           step={0.1}
           onChange={setWidth}
-          display={`${format(width, 1)} nm`}
+          display={`${formatNumber(width, 1)} nm`}
         />
         <ControlRow label="Tampilkan">
           <Chip active={!showProbability} onClick={() => setShowProbability(false)}>
@@ -110,10 +108,10 @@ export function StandingWave() {
         </ControlRow>
         <dl className="grid grid-cols-2 gap-2 sm:grid-cols-3">
           <Stat label="Jumlah perut gelombang" value={n} />
-          <Stat label={`Energi tingkat n = ${n}`} value={`${format(n * n * e1)} eV`} />
+          <Stat label={`Energi tingkat n = ${n}`} value={`${formatNumber(n * n * e1, 2)} eV`} />
           <Stat
             label="Jarak ke tingkat berikutnya"
-            value={`${format((2 * n + 1) * e1)} eV`}
+            value={`${formatNumber((2 * n + 1) * e1, 2)} eV`}
           />
         </dl>
       </div>

@@ -6,15 +6,12 @@ import type * as THREE from "three";
 import { buildLattice, type Vec3 } from "@/lib/lattice";
 import { Atoms, Bonds, CellFrame } from "./LatticeView";
 import { TextSprite } from "./TextSprite";
+import { CARRIER, SCENE } from "@/lib/palette";
 
 export type DopantKind = "none" | "n" | "p";
 
 const CELLS = 2;
 const SILICON = "#9db4e6";
-const DONOR = "#34d399";
-const ACCEPTOR = "#f472b6";
-export const ELECTRON_COLOR = "#5ad1ff";
-export const HOLE_COLOR = "#f5a524";
 
 type Structure = {
   atoms: Vec3[];
@@ -97,7 +94,7 @@ export function CarrierLattice({ dopant, dopantCount, pairs, moving, field = 0 }
   const colors = useMemo(
     () =>
       structure.atoms.map((_, i) =>
-        dopantSites.includes(i) ? (dopant === "n" ? DONOR : ACCEPTOR) : SILICON,
+        dopantSites.includes(i) ? (dopant === "n" ? CARRIER.donor : CARRIER.acceptor) : SILICON,
       ),
     [structure, dopantSites, dopant],
   );
@@ -215,8 +212,8 @@ export function CarrierLattice({ dopant, dopantCount, pairs, moving, field = 0 }
           <mesh>
             <sphereGeometry args={[0.13, 24, 24]} />
             <meshStandardMaterial
-              color={dopant === "n" ? DONOR : ACCEPTOR}
-              emissive={dopant === "n" ? DONOR : ACCEPTOR}
+              color={dopant === "n" ? CARRIER.donor : CARRIER.acceptor}
+              emissive={dopant === "n" ? CARRIER.donor : CARRIER.acceptor}
               emissiveIntensity={0.35}
             />
           </mesh>
@@ -224,8 +221,8 @@ export function CarrierLattice({ dopant, dopantCount, pairs, moving, field = 0 }
             text={dopant === "n" ? "P" : "B"}
             position={[0, 0.27, 0]}
             height={0.2}
-            color="#0b1020"
-            background={dopant === "n" ? DONOR : ACCEPTOR}
+            color={SCENE.background}
+            background={dopant === "n" ? CARRIER.donor : CARRIER.acceptor}
           />
         </group>
       ))}
@@ -234,7 +231,7 @@ export function CarrierLattice({ dopant, dopantCount, pairs, moving, field = 0 }
         {Array.from({ length: electronCount }, (_, i) => (
           <mesh key={i}>
             <sphereGeometry args={[0.065, 16, 16]} />
-            <meshBasicMaterial color={ELECTRON_COLOR} toneMapped={false} />
+            <meshBasicMaterial color={CARRIER.electron} toneMapped={false} />
           </mesh>
         ))}
       </group>
@@ -243,7 +240,7 @@ export function CarrierLattice({ dopant, dopantCount, pairs, moving, field = 0 }
         {Array.from({ length: holeCount }, (_, i) => (
           <mesh key={i}>
             <torusGeometry args={[0.075, 0.022, 10, 24]} />
-            <meshBasicMaterial color={HOLE_COLOR} toneMapped={false} />
+            <meshBasicMaterial color={CARRIER.hole} toneMapped={false} />
           </mesh>
         ))}
       </group>

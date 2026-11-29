@@ -8,6 +8,7 @@ import { usePrefersReducedMotion } from "@/lib/progress";
 import { SceneCanvas } from "./SceneCanvas";
 import { TextSprite } from "./TextSprite";
 import { Chip, ControlRow, Slider, Stat } from "./controls";
+import { SCENE } from "@/lib/palette";
 
 const HX = 1.9;
 const HY = 1.3;
@@ -120,7 +121,7 @@ function Particles({
     <>
       <group ref={ionGroup}>{dots(IONS, 0.04, "#c084fc")}</group>
       <group ref={radicalGroup}>{dots(RADICALS, 0.035, "#4ade80")}</group>
-      <group ref={productGroup}>{dots(PRODUCTS, 0.03, "#cbd5e1")}</group>
+      <group ref={productGroup}>{dots(PRODUCTS, 0.03, SCENE.slateLight)}</group>
     </>
   );
 }
@@ -137,7 +138,7 @@ function Chamber({ power }: { power: number }) {
       </lineSegments>
       <mesh position={[0, TOP_Y + 0.08, 0]}>
         <boxGeometry args={[3, 0.16, 1.9]} />
-        <meshStandardMaterial color="#c9ced9" metalness={0.7} roughness={0.3} />
+        <meshStandardMaterial color={SCENE.steel} metalness={0.7} roughness={0.3} />
       </mesh>
       <mesh position={[0, WAFER_Y - 0.14, 0]}>
         <boxGeometry args={[3, 0.22, 1.9]} />
@@ -151,9 +152,9 @@ function Chamber({ power }: { power: number }) {
         <boxGeometry args={[2.9, TOP_Y - WAFER_Y - 0.5, 1.8]} />
         <meshBasicMaterial color="#a855f7" transparent opacity={0.07 + power * 0.14} depthWrite={false} toneMapped={false} />
       </mesh>
-      <TextSprite text="gas masuk lewat elektrode atas" position={[0, HY + 0.3, 0]} height={0.24} color="#c9ced9" />
-      <TextSprite text="wafer di elektrode RF" position={[0, -HY - 0.3, 0]} height={0.24} color="#aab4d4" />
-      <TextSprite text="ke pompa" position={[HX + 0.6, WAFER_Y + 0.5, 0]} height={0.24} color="#cbd5e1" />
+      <TextSprite text="gas masuk lewat elektrode atas" position={[0, HY + 0.3, 0]} height={0.24} color={SCENE.steel} />
+      <TextSprite text="wafer di elektrode RF" position={[0, -HY - 0.3, 0]} height={0.24} color={SCENE.wafer} />
+      <TextSprite text="ke pompa" position={[HX + 0.6, WAFER_Y + 0.5, 0]} height={0.24} color={SCENE.slateLight} />
     </group>
   );
 }
@@ -184,7 +185,7 @@ export default function RieExplorer() {
 
   return (
     <figure className="my-8 overflow-hidden rounded-2xl border border-line bg-surface shadow-sm">
-      <div className="relative aspect-[4/3] w-full bg-[#0b1020] sm:aspect-[16/9]">
+      <div className="relative aspect-[4/3] w-full bg-scene sm:aspect-[16/9]">
         <SceneCanvas
           direction={[0.4, 0.25, 1]}
           distance={8.6}

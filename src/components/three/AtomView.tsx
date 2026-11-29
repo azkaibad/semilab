@@ -5,8 +5,9 @@ import { useFrame } from "@react-three/fiber";
 import type * as THREE from "three";
 import { SHELL_NAMES } from "@/lib/elements";
 import { TextSprite } from "./TextSprite";
+import { SCENE } from "@/lib/palette";
 
-const VALENCE_COLOR = "#f5a524";
+const VALENCE_COLOR = SCENE.amber;
 const INNER_COLOR = "#7f8db3";
 
 export function shellRadius(index: number) {

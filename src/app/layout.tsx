@@ -2,7 +2,12 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "katex/dist/katex.min.css";
 import "./globals.css";
+import Link from "next/link";
+import { AccountProvider } from "@/components/ui/AccountProvider";
 import { SiteHeader } from "@/components/ui/SiteHeader";
+import { OG_SIZE } from "@/lib/og";
+import { SITE_URL } from "@/lib/site";
+import { THEME_SCRIPT } from "@/lib/theme";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -15,12 +20,20 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: {
     default: "SemiLab: belajar semikonduktor dan thin film dengan 3D",
     template: "%s · SemiLab",
   },
   description:
     "Modul belajar semikonduktor, teknologi thin film, dan fisika dari nol, lengkap dengan model 3D interaktif.",
+  openGraph: {
+    type: "website",
+    siteName: "SemiLab",
+    locale: "id_ID",
+    images: [{ url: "/og.png", ...OG_SIZE, alt: "SemiLab" }],
+  },
+  twitter: { card: "summary_large_image", images: ["/og.png"] },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -29,13 +42,26 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="id"
       data-scroll-behavior="smooth"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      // The theme script below may add data-theme before React hydrates.
+      suppressHydrationWarning
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body className="flex min-h-full flex-col">
         <SiteHeader />
         <main className="flex-1">{children}</main>
         <footer className="border-t border-line py-6 text-center text-sm text-muted">
+          <nav aria-label="Tautan bawah" className="mb-2 flex flex-wrap justify-center gap-x-5 gap-y-1">
+            <Link href="/#kurikulum" className="hover:text-ink">Daftar bab</Link>
+            <Link href="/dasbor" className="hover:text-ink">Dasbor</Link>
+            <Link href="/glosarium" className="hover:text-ink">Glosarium</Link>
+            <Link href="/cari" className="hover:text-ink">Cari</Link>
+            <Link href="/privasi" className="hover:text-ink">Privasi</Link>
+          </nav>
           SemiLab · modul belajar semikonduktor dan thin film
         </footer>
+        <AccountProvider />
       </body>
     </html>
   );

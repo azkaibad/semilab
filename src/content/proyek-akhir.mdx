@@ -1,0 +1,134 @@
+---
+objectives:
+  - Merangkai langkah-langkah fabrikasi menjadi satu alur proses yang utuh
+  - Menjelaskan alasan urutan langkah dan pilihan alat di tiap langkah
+  - Menentukan pemeriksaan yang perlu dilakukan setelah tiap langkah
+  - Menghubungkan hasil uji listrik dengan langkah proses yang menentukannya
+quiz:
+  - question: Kenapa oksida gate ditumbuhkan dengan oksidasi kering, bukan basah?
+    options:
+      - Karena lebih cepat
+      - Karena oksida kering lebih rapat dan mutu listriknya lebih baik
+      - Karena lebih murah
+      - Karena tidak butuh tungku
+    answer: 2
+    explanation: Oksida gate hanya setebal puluhan nanometer dan harus menahan medan listrik yang sangat kuat. Kecepatan tidak penting di sini, mutu yang menentukan.
+  - question: Pada implantasi source dan drain, apa yang berperan sebagai masker?
+    options:
+      - Photoresist dari mask ketiga
+      - Lapisan aluminium
+      - Gate polisilikon dan oksida medan
+      - Tidak ada masker, seluruh wafer terdoping
+    answer: 3
+    explanation: Gate sudah berdiri saat implantasi, jadi ion hanya masuk di kedua sisinya. Source dan drain otomatis tepat di tepi gate, tanpa bergantung pada ketelitian penjajaran mask.
+  - question: Metode apa yang dipakai untuk melapiskan aluminium, dan kenapa?
+    options:
+      - Sputtering, karena melapisi dinding lubang kontak lebih baik daripada evaporasi
+      - Spin coating, karena murah
+      - Oksidasi termal, karena suhunya tinggi
+      - ALD, karena paling cepat
+    answer: 1
+    explanation: Aluminium harus turun menutupi dinding lubang kontak tanpa terputus. Atom sputtering datang dari banyak arah, sedangkan atom evaporasi hanya dari satu arah.
+  - question: Berapa mask yang dipakai dalam alur proses di bab ini?
+    options:
+      - Satu
+      - Dua
+      - Tiga belas
+      - Empat
+    answer: 4
+    explanation: Daerah aktif, gate, lubang kontak, dan jalur logam. Implantasi source dan drain tidak memakai mask karena self-aligned.
+  - question: Langkah apa yang wajib menyusul implantasi ion?
+    options:
+      - Pelapisan resist
+      - Annealing, untuk memperbaiki kristal dan mengaktifkan dopan
+      - Wet etch
+      - Pemolesan
+    answer: 2
+    explanation: Tanpa annealing, kristal di source dan drain masih rusak dan sebagian besar dopan belum menyumbang pembawa muatan.
+---
+
+## Merangkai semuanya
+
+Sampai di sini setiap langkah dipelajari sendiri-sendiri. Bab terakhir ini merangkainya menjadi satu **alur proses**: urutan lengkap dari wafer polos sampai devais yang bisa diuji.
+
+Devais yang kita buat adalah MOSFET kanal-n, transistor yang cara kerjanya sudah kita pelajari di Bab 9. Pilihan ini disengaja. Membuat satu MOSFET memakai hampir semua yang ada di kursus ini: pembersihan, dua jenis oksidasi, CVD, PVD, implantasi, annealing, empat kali litografi, wet etch dan dry etch, serta alat ukur dari Bagian E.
+
+Alur di bab ini adalah versi yang disederhanakan untuk belajar, dengan 13 langkah dan empat mask. Proses chip modern punya ratusan langkah dan puluhan mask, tetapi tersusun dari jenis langkah yang sama.
+
+## Tiga belas langkah
+
+Jalankan alurnya dari awal sampai akhir. Di setiap langkah, perhatikan empat hal: apa yang berubah pada potongan melintang, alat apa yang dipakai, pengaturannya, dan bagaimana hasilnya diperiksa sebelum lanjut.
+
+<ProcessFlowExplorer />
+
+## Kenapa urutannya begitu
+
+Urutan langkah bukan kebetulan. Ada beberapa aturan yang berlaku untuk hampir semua alur proses, dan semuanya terlihat pada alur tadi.
+
+**Suhu tertinggi di awal.** Oksidasi medan berlangsung pada 1.000 °C selama berjam-jam, dan itu dilakukan paling awal. Setelah aluminium terpasang di langkah 11, suhu tidak boleh lagi melebihi kira-kira 450 °C, karena aluminium akan bereaksi dengan silikon dan menembus sambungan. Itu sebabnya oksida isolasi di langkah 9 dibuat dengan PECVD yang bersuhu rendah, dan pemanasan terakhir hanya 400 °C. Setiap langkah harus tahan terhadap semua langkah sesudahnya.
+
+**Antarmuka terpenting dibuat dalam keadaan paling bersih.** Batas antara silikon dan oksida gate menentukan mutu transistor. Wafer dibersihkan tepat sebelum oksidasi gate, dan polisilikon dilapiskan segera sesudahnya, sehingga oksida gate tidak pernah terkena resist atau plasma.
+
+**Biarkan struktur menjajarkan dirinya sendiri.** Di langkah 7, source dan drain tidak ditentukan oleh mask, melainkan oleh gate yang sudah ada. Kalau memakai mask tersendiri, kesalahan penjajaran sekecil apa pun akan membuat gate tidak pas di antara source dan drain. Dengan cara **self-aligned**, kesalahan itu tidak mungkin terjadi.
+
+**Pilih etch sesuai kebutuhan.** Membuka daerah aktif di langkah 3 cukup dengan wet etch: polanya lebar, murah, dan berhenti sendiri di silikon. Membentuk gate di langkah 6 membutuhkan RIE, karena lebar gate menentukan panjang kanal dan dindingnya harus tegak.
+
+**Periksa sebelum lanjut.** Setiap langkah punya pemeriksaan. Kesalahan yang ketahuan di langkah 4 hanya membuang empat langkah kerja. Kesalahan yang sama, kalau baru ketahuan saat uji listrik, membuang semuanya dan sulit dilacak asalnya.
+
+## Uji listrik
+
+Setelah langkah terakhir, wafer dibawa ke **stasiun probe**. Jarum-jarum halus ditempelkan ke kontak source, drain, dan gate, lalu dihubungkan ke alat ukur. Yang diukur adalah kurva yang sama dengan di Bab 9. Ini transistor yang baru saja kita buat:
+
+<MosfetExplorer />
+
+Bentuk kurva itu menceritakan mutu prosesnya. Setiap besaran yang terukur bisa dilacak ke langkah tertentu:
+
+| Yang terukur | Ditentukan terutama oleh | Langkah |
+| --- | --- | --- |
+| Tegangan ambang | Tebal oksida gate dan doping substrat | 1 dan 4 |
+| Besar arus saat menyala | Panjang kanal, tebal oksida gate, mobilitas di permukaan | 4 dan 6 |
+| Arus bocor lewat gate | Mutu dan kebersihan oksida gate | 4 |
+| Arus bocor saat mati | Mutu sambungan source dan drain | 7 dan 8 |
+| Hambatan seri | Dosis implantasi dan mutu kontak logam | 7, 10, 11, dan 13 |
+| Transistor terhubung singkat atau terputus | Kesalahan litografi atau etching | 3, 6, 10, dan 12 |
+
+Kalau hasilnya tidak sesuai, alat dari Bab 20 dan 21 dipakai untuk mencari sebabnya. Penampang SEM menunjukkan apakah lebar gate dan tebal lapisan sudah benar. Four-point probe pada wafer uji menunjukkan apakah source dan drain cukup menghantar. Inilah gunanya menyertakan wafer uji polos di setiap langkah: wafer itu bisa diukur dan dirusak tanpa mengorbankan wafer devais.
+
+<Callout kind="penting">
+
+Tidak semua transistor di sebuah wafer berfungsi. Perbandingan antara devais yang berfungsi dan jumlah seluruhnya disebut **yield**. Partikel, goresan, dan ketidakseragaman proses menurunkannya. Sebagian besar kerja di sebuah pabrik chip bukan menemukan proses baru, melainkan menjaga agar ratusan langkah yang sama memberi hasil yang sama, wafer demi wafer.
+
+</Callout>
+
+## Kilas balik
+
+Jalan yang sudah ditempuh dalam kursus ini:
+
+- **Bagian A.** Elektron valensi, ikatan kovalen, kisi kristal, dan pita energi. Dari sinilah celah pita berasal.
+- **Bagian B.** Elektron dan hole, doping, drift dan difusi, sambungan p-n, sampai MOSFET. Dari sinilah cara kerja devais berasal.
+- **Bagian C.** Vakum, pertumbuhan film, PVD, CVD, ALD, dan metode larutan. Dari sinilah lapisan-lapisan devais berasal.
+- **Bagian D.** Wafer, cleanroom, oksidasi, doping, litografi, dan etching. Dari sinilah bentuk devais berasal.
+- **Bagian E.** Pengukuran tebal, bentuk, struktur, serta sifat listrik dan optik. Dari sinilah kita tahu bahwa hasilnya benar.
+
+Gagasan yang sama muncul berulang kali di tempat yang berbeda. Bentuk eksponensial *exp(−E/kT)* mengatur jumlah pembawa muatan, difusi dopan, laju CVD, dan laju oksidasi. Jalan bebas rata-rata menentukan evaporasi, sputtering, dan arah ion pada RIE. Interferensi menjelaskan warna oksida, lapisan antipantul, dan pengukuran tebal. Mengenali pola seperti ini lebih berguna daripada menghafal angka.
+
+## Langkah selanjutnya
+
+Kursus ini memberi peta. Untuk benar-benar bekerja di bidang ini, beberapa arah yang bisa ditempuh:
+
+- **Masuk ke laboratorium.** Tidak ada pengganti untuk memegang wafer sendiri. Banyak universitas punya fasilitas fabrikasi yang membuka pelatihan alat.
+- **Membaca buku ajar.** Setiap bab di sini adalah ringkasan dari satu atau beberapa bab buku ajar fisika devais dan teknologi fabrikasi. Angka dan rumus di kursus ini banyak yang disederhanakan, dan buku ajar memberi penurunan lengkapnya.
+- **Mencoba simulasi.** Perangkat lunak simulasi proses dan devais memungkinkan Anda menjalankan alur seperti di bab ini dengan angka yang sebenarnya, tanpa cleanroom.
+- **Memilih satu bidang.** Sel surya, LED, sensor, memori, dan elektronik lentur memakai dasar yang sama, tetapi masing-masing punya bahan dan masalahnya sendiri.
+
+## Rangkuman
+
+<Summary>
+
+- Sebuah MOSFET kanal-n bisa dibuat dengan 13 langkah dan empat mask: daerah aktif, gate, lubang kontak, dan jalur logam.
+- Langkah bersuhu tinggi dilakukan lebih dulu. Setelah logam terpasang, suhu proses dibatasi sekitar 450 °C.
+- Source dan drain dibuat self-aligned: gate yang sudah ada menjadi masker implantasi.
+- Setiap langkah diikuti pemeriksaan, supaya kesalahan ketahuan sedini mungkin.
+- Setiap besaran pada kurva hasil uji listrik bisa dilacak ke langkah proses yang menentukannya.
+
+</Summary>

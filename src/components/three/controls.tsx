@@ -13,7 +13,7 @@ export function SceneFrame({
 }) {
   return (
     <figure className="my-8 overflow-hidden rounded-2xl border border-line bg-surface shadow-sm">
-      <div className="relative aspect-square w-full bg-[#0b1020] sm:aspect-[16/10]">
+      <div className="relative aspect-square w-full bg-scene sm:aspect-[16/10]">
         {canvas}
         <p className="pointer-events-none absolute bottom-2 right-3 text-[11px] text-white/55">
           Seret untuk memutar

@@ -4,15 +4,13 @@ import { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import type { Vec3 } from "@/lib/lattice";
-import { ELECTRON_COLOR, HOLE_COLOR } from "./CarrierLattice";
 import { FieldArrow } from "./FieldArrow";
 import { TextSprite } from "./TextSprite";
+import { CARRIER, SCENE } from "@/lib/palette";
 
 const HALF_LENGTH = 4;
 const HALF_HEIGHT = 1;
 const PER_SIDE = 26;
-const ACCEPTOR = "#f472b6";
-const DONOR = "#34d399";
 
 type Carrier = {
   position: Vec3;
@@ -134,25 +132,25 @@ export function JunctionScene({ halfWidth, crossing, fieldStrength, moving }: Pr
     <group>
       <mesh position={[-HALF_LENGTH / 2, 0, 0]}>
         <boxGeometry args={regionSize} />
-        <meshBasicMaterial color={ACCEPTOR} transparent opacity={0.08} depthWrite={false} />
+        <meshBasicMaterial color={CARRIER.acceptor} transparent opacity={0.08} depthWrite={false} />
       </mesh>
       <mesh position={[HALF_LENGTH / 2, 0, 0]}>
         <boxGeometry args={regionSize} />
-        <meshBasicMaterial color={DONOR} transparent opacity={0.08} depthWrite={false} />
+        <meshBasicMaterial color={CARRIER.donor} transparent opacity={0.08} depthWrite={false} />
       </mesh>
       <lineSegments geometry={edges} scale={[halfWidth * 2, 1, 1]}>
-        <lineBasicMaterial color="#f5a524" />
+        <lineBasicMaterial color={SCENE.amber} />
       </lineSegments>
 
       {ions.map((ion, i) => (
         <group key={i} visible={ion[0] < halfWidth}>
           <mesh position={[-ion[0], ion[1], ion[2]]}>
             <boxGeometry args={[0.11, 0.11, 0.11]} />
-            <meshBasicMaterial color={ACCEPTOR} toneMapped={false} />
+            <meshBasicMaterial color={CARRIER.acceptor} toneMapped={false} />
           </mesh>
           <mesh position={ion}>
             <boxGeometry args={[0.11, 0.11, 0.11]} />
-            <meshBasicMaterial color={DONOR} toneMapped={false} />
+            <meshBasicMaterial color={CARRIER.donor} toneMapped={false} />
           </mesh>
         </group>
       ))}
@@ -161,7 +159,7 @@ export function JunctionScene({ halfWidth, crossing, fieldStrength, moving }: Pr
         {Array.from({ length: PER_SIDE }, (_, i) => (
           <mesh key={i}>
             <torusGeometry args={[0.085, 0.026, 10, 24]} />
-            <meshBasicMaterial color={HOLE_COLOR} toneMapped={false} />
+            <meshBasicMaterial color={CARRIER.hole} toneMapped={false} />
           </mesh>
         ))}
       </group>
@@ -169,7 +167,7 @@ export function JunctionScene({ halfWidth, crossing, fieldStrength, moving }: Pr
         {Array.from({ length: PER_SIDE }, (_, i) => (
           <mesh key={i}>
             <sphereGeometry args={[0.075, 16, 16]} />
-            <meshBasicMaterial color={ELECTRON_COLOR} toneMapped={false} />
+            <meshBasicMaterial color={CARRIER.electron} toneMapped={false} />
           </mesh>
         ))}
       </group>
@@ -180,9 +178,9 @@ export function JunctionScene({ halfWidth, crossing, fieldStrength, moving }: Pr
         direction={-1}
         label="E"
       />
-      <TextSprite text="tipe-p" position={[-2.8, HALF_HEIGHT + 0.45, 0]} height={0.3} color={ACCEPTOR} />
-      <TextSprite text="tipe-n" position={[2.8, HALF_HEIGHT + 0.45, 0]} height={0.3} color={DONOR} />
-      <TextSprite text="daerah deplesi" position={[0, -HALF_HEIGHT - 0.4, 0]} height={0.26} color="#f5a524" />
+      <TextSprite text="tipe-p" position={[-2.8, HALF_HEIGHT + 0.45, 0]} height={0.3} color={CARRIER.acceptor} />
+      <TextSprite text="tipe-n" position={[2.8, HALF_HEIGHT + 0.45, 0]} height={0.3} color={CARRIER.donor} />
+      <TextSprite text="daerah deplesi" position={[0, -HALF_HEIGHT - 0.4, 0]} height={0.26} color={SCENE.amber} />
     </group>
   );
 }

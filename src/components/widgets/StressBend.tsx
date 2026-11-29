@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Chip, ControlRow, Slider } from "@/components/three/controls";
+import { SCENE } from "@/lib/palette";
 
 export function StressBend() {
   const [tensile, setTensile] = useState(true);
@@ -22,7 +23,7 @@ export function StressBend() {
         }`}
         className="w-full bg-bg"
       >
-        <path d={curve(base)} fill="none" stroke="#475569" strokeWidth="16" />
+        <path d={curve(base)} fill="none" stroke={SCENE.slate} strokeWidth="16" />
         <path d={curve(base - 10.5)} fill="none" stroke="var(--warm)" strokeWidth="5" />
         <text x="180" y="20" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--warm)">
           {tensile ? "film ingin menyusut" : "film ingin memuai"}

@@ -4,31 +4,19 @@ import { useRef, useState } from "react";
 import { useFrame } from "@react-three/fiber";
 import type * as THREE from "three";
 import { usePrefersReducedMotion } from "@/lib/progress";
-import { ELECTRON_COLOR } from "./CarrierLattice";
 import { SceneCanvas } from "./SceneCanvas";
 import { TextSprite } from "./TextSprite";
 import { Slider, Stat } from "./controls";
+import { formatNumber } from "@/lib/format";
+import { CARRIER, SCENE } from "@/lib/palette";
+import { drainCurrent, TEACHING_MOSFET } from "@/lib/physics/devices";
 
-/** Threshold voltage, V. */
-const V_TH = 0.7;
-/** Transconductance parameter, mA/V². */
-const K = 1;
+const V_TH = TEACHING_MOSFET.threshold;
 const V_MAX = 3;
 const CHANNEL_HALF = 1.4;
 const DEPTH = 2.4;
 const MAX_ELECTRONS = 36;
 
-/** Drain current in mA from the square-law model. */
-function drainCurrent(gate: number, drain: number) {
-  const overdrive = gate - V_TH;
-  if (overdrive <= 0) return 0;
-  return drain < overdrive
-    ? K * (overdrive * drain - (drain * drain) / 2)
-    : (K / 2) * overdrive * overdrive;
-}
-
-const format = (value: number, digits = 2) =>
-  value.toLocaleString("id-ID", { maximumFractionDigits: digits });
 
 function ChannelElectrons({ count, speed }: { count: number; speed: number }) {
   const group = useRef<THREE.Group>(null);
@@ -51,7 +39,7 @@ function ChannelElectrons({ count, speed }: { count: number; speed: number }) {
           ]}
         >
           <sphereGeometry args={[0.05, 12, 12]} />
-          <meshBasicMaterial color={ELECTRON_COLOR} toneMapped={false} />
+          <meshBasicMaterial color={CARRIER.electron} toneMapped={false} />
         </mesh>
       ))}
     </group>
@@ -74,14 +62,14 @@ function Device({ gate, drain, moving }: { gate: number; drain: number; moving: 
       {[-2.2, 2.2].map((x) => (
         <mesh key={x} position={[x, -0.27, 0]}>
           <boxGeometry args={[1.6, 0.55, DEPTH + 0.02]} />
-          <meshStandardMaterial color="#34d399" roughness={0.6} />
+          <meshStandardMaterial color={SCENE.green} roughness={0.6} />
         </mesh>
       ))}
       {/* inversion channel */}
       <mesh position={[0, -0.08, 0]} visible={overdrive > 0}>
         <boxGeometry args={[CHANNEL_HALF * 2, 0.16, DEPTH + 0.02]} />
         <meshBasicMaterial
-          color={ELECTRON_COLOR}
+          color={CARRIER.electron}
           transparent
           opacity={0.2 + strength * 0.35}
           depthWrite={false}
@@ -105,7 +93,7 @@ function Device({ gate, drain, moving }: { gate: number; drain: number; moving: 
       {[-2.45, 2.45].map((x) => (
         <mesh key={x} position={[x, 0.2, 0]}>
           <boxGeometry args={[0.9, 0.4, DEPTH]} />
-          <meshStandardMaterial color="#c9ced9" metalness={0.7} roughness={0.3} />
+          <meshStandardMaterial color={SCENE.steel} metalness={0.7} roughness={0.3} />
         </mesh>
       ))}
 
@@ -133,9 +121,7 @@ function OutputCurves({ gate, drain }: { gate: number; drain: number }) {
     <svg
       viewBox="0 0 300 210"
       role="img"
-      aria-label={`Kurva arus drain terhadap tegangan drain. Arus saat ini ${format(
-        drainCurrent(gate, drain),
-      )} miliampere`}
+      aria-label={`Kurva arus drain terhadap tegangan drain. Arus saat ini ${formatNumber(drainCurrent(gate, drain), 2)} miliampere`}
       className="h-full w-full"
     >
       <line x1="40" x2="284" y1="176" y2="176" stroke="var(--line)" />
@@ -144,7 +130,7 @@ function OutputCurves({ gate, drain }: { gate: number; drain: number }) {
         <g key={g}>
           <path d={curve(g)} fill="none" stroke="var(--muted)" strokeWidth="1" opacity="0.55" />
           <text x="282" y={y(drainCurrent(g, V_MAX)) - 3} textAnchor="end" fontSize="8" fill="var(--muted)">
-            {format(g)} V
+            {formatNumber(g, 2)} V
           </text>
         </g>
       ))}
@@ -193,11 +179,11 @@ export default function MosfetExplorer() {
   return (
     <figure className="my-8 overflow-hidden rounded-2xl border border-line bg-surface shadow-sm">
       <div className="grid sm:grid-cols-5">
-        <div className="relative aspect-[4/3] bg-[#0b1020] sm:col-span-3">
+        <div className="relative aspect-[4/3] bg-scene sm:col-span-3">
           <SceneCanvas
             direction={[0.3, 0.3, 1]}
             distance={9}
-            label={`Potongan melintang MOSFET, tegangan gate ${format(gate)} volt, keadaan ${region}`}
+            label={`Potongan melintang MOSFET, tegangan gate ${formatNumber(gate, 2)} volt, keadaan ${region}`}
           >
             <Device gate={gate} drain={drain} moving={!reducedMotion} />
           </SceneCanvas>
@@ -218,7 +204,7 @@ export default function MosfetExplorer() {
           max={V_MAX}
           step={0.05}
           onChange={setGate}
-          display={`${format(gate)} V`}
+          display={`${formatNumber(gate, 2)} V`}
         />
         <Slider
           label="Tegangan drain"
@@ -227,12 +213,12 @@ export default function MosfetExplorer() {
           max={V_MAX}
           step={0.05}
           onChange={setDrain}
-          display={`${format(drain)} V`}
+          display={`${formatNumber(drain, 2)} V`}
         />
         <dl className="grid grid-cols-3 gap-2">
           <Stat label="Keadaan" value={region} />
-          <Stat label="Arus drain" value={`${format(current)} mA`} />
-          <Stat label="Tegangan ambang" value={`${format(V_TH)} V`} />
+          <Stat label="Arus drain" value={`${formatNumber(current, 2)} mA`} />
+          <Stat label="Tegangan ambang" value={`${formatNumber(V_TH, 2)} V`} />
         </dl>
         <p className="text-sm text-muted">{explanation}</p>
       </div>

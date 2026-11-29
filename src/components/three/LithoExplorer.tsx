@@ -4,6 +4,7 @@ import { useState } from "react";
 import { SceneCanvas } from "./SceneCanvas";
 import { TextSprite } from "./TextSprite";
 import { Chip, ControlRow, Slider } from "./controls";
+import { SCENE } from "@/lib/palette";
 
 /** True where the mask is clear and light passes through. */
 const OPEN = [false, false, true, true, false, false, false, true, true, true, false, false];
@@ -69,7 +70,7 @@ function Wafer({ step, positive }: { step: number; positive: boolean }) {
             {hasFilm && (
               <mesh position={[0, FILM / 2, 0]}>
                 <boxGeometry args={[WIDTH, FILM, DEPTH]} />
-                <meshStandardMaterial color="#7dd3fc" roughness={0.4} />
+                <meshStandardMaterial color={SCENE.sky} roughness={0.4} />
               </mesh>
             )}
             {hasResist && (
@@ -112,7 +113,7 @@ function Wafer({ step, positive }: { step: number; positive: boolean }) {
         <TextSprite text="cahaya ultraungu" position={[0, MASK_Y + 1.15, 0]} height={0.28} color="#c4b5fd" />
       )}
       {step === 3 && <TextSprite text="mask" position={[0, MASK_Y + 0.4, 0]} height={0.28} color="#bfe3ff" />}
-      <TextSprite text="silikon" position={[0, -0.4, DEPTH / 2 + 0.05]} height={0.24} color="#e2e8f0" />
+      <TextSprite text="silikon" position={[0, -0.4, DEPTH / 2 + 0.05]} height={0.24} color={SCENE.silver} />
     </group>
   );
 }
@@ -124,7 +125,7 @@ export default function LithoExplorer() {
 
   return (
     <figure className="my-8 overflow-hidden rounded-2xl border border-line bg-surface shadow-sm">
-      <div className="relative aspect-[4/3] w-full bg-[#0b1020] sm:aspect-[16/9]">
+      <div className="relative aspect-[4/3] w-full bg-scene sm:aspect-[16/9]">
         <SceneCanvas
           direction={[0.35, 0.45, 1]}
           distance={9}

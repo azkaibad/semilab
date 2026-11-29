@@ -1,0 +1,165 @@
+---
+objectives:
+  - Menjelaskan tahap-tahap deposisi kimia dan bedanya dari PVD
+  - Menjelaskan dua hal yang bisa membatasi laju tumbuh pada CVD
+  - Membedakan LPCVD dan PECVD
+  - Menjelaskan sifat membatasi diri pada ALD dan arti epitaksi
+quiz:
+  - question: Apa beda mendasar CVD dari PVD?
+    options:
+      - CVD tidak butuh substrat
+      - Pada CVD, film terbentuk dari reaksi kimia gas di permukaan substrat
+      - CVD selalu berlangsung pada suhu ruang
+      - CVD hanya bisa membuat logam
+    answer: 2
+    explanation: Bahan film tidak dibawa sebagai atom dari sumber padat. Yang dibawa adalah gas, dan filmnya baru terbentuk saat gas itu bereaksi di permukaan.
+  - question: Apa keunggulan utama PECVD dibanding LPCVD?
+    options:
+      - Filmnya selalu lebih murni
+      - Tidak membutuhkan gas
+      - Bisa berlangsung pada suhu jauh lebih rendah, karena energi reaksinya dipasok plasma
+      - Melapisi parit dengan lebih rata
+    answer: 3
+    explanation: Plasma memecah molekul gas menjadi pecahan yang reaktif, sehingga reaksi berjalan pada 200 sampai 400 °C. Ini penting kalau di wafer sudah ada logam yang tidak tahan panas.
+  - question: Apa arti sifat membatasi diri pada ALD?
+    options:
+      - Tiap pulsa gas berhenti bereaksi sendiri setelah permukaan penuh, sehingga tiap siklus menambah tepat satu lapis
+      - Alatnya mati sendiri setelah selesai
+      - Film berhenti tumbuh setelah tebal tertentu
+      - Gas habis dengan sendirinya
+    answer: 1
+    explanation: Karena reaksinya berhenti sendiri, tebal film tidak bergantung pada lamanya pulsa atau banyaknya gas. Tebal hanya ditentukan jumlah siklus.
+  - question: Pada LPCVD dengan suhu yang relatif rendah, apa yang membatasi laju tumbuh?
+    options:
+      - Kecepatan pompa
+      - Pasokan gas ke permukaan
+      - Ukuran wafer
+      - Kecepatan reaksi di permukaan
+    answer: 4
+    explanation: Gas tersedia berlebih, jadi lajunya ditentukan oleh reaksi, yang bergantung kuat pada suhu. Selama suhu seragam, tebal film seragam di semua wafer.
+  - question: Apa yang dimaksud epitaksi?
+    options:
+      - Menumbuhkan film amorf pada suhu rendah
+      - Menumbuhkan film kristal tunggal yang meneruskan susunan atom substratnya
+      - Membuang lapisan dengan plasma
+      - Melapisi wafer dengan cairan
+    answer: 2
+    explanation: Substrat kristal tunggal berperan sebagai cetakan. Atom film menempati posisi yang meneruskan kisi substrat, sehingga film ikut menjadi kristal tunggal.
+---
+
+## Menumbuhkan film dari gas
+
+Pada PVD, atom bahan film dibawa langsung dari sumber padat. Pada **deposisi kimia**, disingkat CVD dari *chemical vapor deposition*, yang dibawa ke substrat adalah gas. Gas itu, yang disebut **prekursor**, mengandung unsur yang diinginkan. Film baru terbentuk saat prekursor bereaksi di permukaan substrat yang panas.
+
+Contoh paling sederhana adalah polisilikon dari gas silana:
+
+$$
+\text{SiH}_4\,(\text{gas}) \;\longrightarrow\; \text{Si}\,(\text{padat}) + 2\,\text{H}_2\,(\text{gas})
+$$
+
+Silikon tertinggal sebagai film, dan hidrogen terbuang lewat pompa. Dengan mengganti gasnya, bahan lain bisa ditumbuhkan:
+
+| Film | Gas yang dipakai | Kegunaan |
+| --- | --- | --- |
+| Polisilikon | Silana | Gate transistor, sel surya |
+| Silikon dioksida | Silana dan oksigen, atau TEOS | Isolator antarlapisan |
+| Silikon nitrida | Diklorosilana dan amonia | Pelindung, masker, isolator |
+| Tungsten | Tungsten heksafluorida dan hidrogen | Pengisi lubang kontak |
+
+Setiap proses CVD melewati tahap-tahap yang sama:
+
+1. Gas prekursor dialirkan ke dalam ruang.
+2. Molekul gas berdifusi menuju permukaan substrat.
+3. Molekul menempel di permukaan.
+4. Reaksi kimia terjadi, dan atom film menetap.
+5. Gas hasil samping lepas dari permukaan dan dipompa keluar.
+
+<Callout kind="penting">
+
+Banyak gas prekursor berbahaya. Silana terbakar sendiri saat terkena udara, dan beberapa gas lain beracun atau korosif. Alat CVD selalu dilengkapi lemari gas tertutup, detektor kebocoran, dan pengolah gas buang.
+
+</Callout>
+
+## Apa yang membatasi laju tumbuh
+
+Tahap-tahap tadi berlangsung berurutan, sehingga laju keseluruhan ditentukan oleh tahap yang paling lambat. Ada dua kemungkinan, dan suhu menentukan yang mana. Ubah suhu tungku pada model di bawah.
+
+<CvdExplorer />
+
+- **Dibatasi reaksi permukaan.** Pada suhu lebih rendah, reaksi berjalan lambat dan gas tersedia berlebih. Laju naik eksponensial terhadap suhu, dengan bentuk $\exp(-E_a/kT)$ yang sudah kita temui berkali-kali.
+- **Dibatasi pasokan gas.** Pada suhu tinggi, reaksi berlangsung begitu cepat sehingga setiap molekul yang sampai langsung bereaksi. Laju ditentukan oleh seberapa cepat gas bisa sampai ke permukaan, dan hampir tidak bergantung pada suhu.
+
+Pembedaan ini menentukan rancangan alat. Di daerah yang dibatasi reaksi, yang perlu dijaga hanya keseragaman suhu, dan itu mudah. Wafer bisa disusun rapat berdiri berjajar, seratus atau lebih dalam satu tabung. Di daerah yang dibatasi pasokan gas, aliran gas harus sama di setiap titik pada wafer, sehingga wafer biasanya diproses satu per satu.
+
+## LPCVD
+
+**LPCVD**, CVD tekanan rendah, adalah alat pada model tadi: tabung kuarsa di dalam tungku, dipompa sampai sekitar 0,1 sampai 1 mbar, dengan suhu 550 sampai 850 °C.
+
+Tekanan rendah dipilih karena memperpanjang jalan bebas rata-rata molekul gas. Gas menyebar jauh lebih mudah ke celah sempit di antara wafer, sehingga proses tetap dibatasi reaksi walaupun wafer disusun rapat.
+
+Film LPCVD rapat, murni, dan sangat seragam, dan melapisi dinding parit hampir sama tebal dengan permukaan atas. Kelemahannya adalah suhunya. Aluminium meleleh pada 660 °C, jadi LPCVD tidak bisa dipakai setelah lapisan logam terpasang di wafer.
+
+## PECVD
+
+**PECVD**, CVD dengan bantuan plasma, menjawab masalah suhu itu. Energi untuk memecah molekul prekursor tidak diambil dari panas substrat, melainkan dari plasma, sama seperti plasma pada sputtering di Bab 13. Elektron di dalam plasma menumbuk molekul gas dan memecahnya menjadi pecahan yang sangat reaktif, yang langsung bereaksi begitu menyentuh permukaan.
+
+Hasilnya, film bisa ditumbuhkan pada 200 sampai 400 °C. Itu cukup rendah untuk wafer yang sudah berlogam, dan untuk substrat kaca pada layar dan sel surya.
+
+|   | LPCVD | PECVD |
+| --- | --- | --- |
+| Sumber energi reaksi | Panas | Plasma |
+| Suhu | 550 sampai 850 °C | 200 sampai 400 °C |
+| Laju tumbuh | Lambat | Cepat |
+| Mutu film | Rapat dan murni | Kurang rapat, mengandung hidrogen |
+| Pelapisan dinding parit | Sangat baik | Sedang |
+| Jumlah wafer sekali proses | Banyak | Satu atau beberapa |
+
+Pada PECVD, stress film bisa diatur dari tarik sampai tekan dengan mengubah daya dan frekuensi plasma. Kemampuan ini berguna untuk mengatasi masalah stress yang dibahas di Bab 12.
+
+## ALD: satu lapis atom setiap siklus
+
+**ALD**, deposisi lapisan atom, adalah bentuk khusus CVD. Pada CVD biasa, semua gas dialirkan bersamaan dan film tumbuh terus selama gas mengalir. Pada ALD, dua gas prekursor dialirkan bergantian dan tidak pernah bertemu di dalam ruang. Jalankan siklusnya selangkah demi selangkah:
+
+<AldCycle />
+
+Kuncinya ada pada langkah pertama dan ketiga. Setiap prekursor hanya bisa bereaksi dengan permukaan, tidak dengan dirinya sendiri. Begitu semua tempat di permukaan terisi, reaksi berhenti, berapa pun banyaknya gas yang masih dialirkan. Sifat ini disebut **membatasi diri**, dan dari sifat inilah semua keunggulan ALD berasal:
+
+- **Tebal diatur dengan menghitung.** Setiap siklus menambah tebal yang sama, sekitar 0,1 nm. Seratus siklus menghasilkan 10 nm, tanpa perlu alat pemantau tebal.
+- **Seragam di mana-mana.** Gas menjangkau semua permukaan, dan setiap permukaan hanya menerima satu lapis. Dinding parit yang dalamnya seratus kali lebarnya pun terlapisi sama tebal.
+- **Tanpa lubang.** Film setipis 1 atau 2 nm sudah menutup sempurna.
+
+Kelemahannya adalah kecepatan. Satu siklus makan waktu beberapa detik, sehingga film 10 nm bisa butuh beberapa menit sampai setengah jam. ALD dipakai di tempat yang menuntut tebal sangat tipis dan sangat tepat. Contoh terpentingnya adalah lapisan $\text{HfO}_2$ setebal 1,5 nm pada gate transistor modern, yang kita lihat di Bab 10.
+
+Bandingkan kelima metode pada parit yang sama:
+
+<StepCoverage methods={["evaporasi", "sputtering", "pecvd", "lpcvd", "ald"]} />
+
+## Epitaksi
+
+Film CVD biasanya polikristal atau amorf. Tetapi kalau substratnya kristal tunggal yang bersih dan suhunya cukup tinggi, atom yang mendarat punya cukup gerak untuk menempati posisi yang meneruskan kisi substrat. Film yang tumbuh ikut menjadi kristal tunggal. Pertumbuhan seperti ini disebut **epitaksi**. Ini adalah mode lapis demi lapis dari Bab 12 dalam bentuknya yang paling sempurna.
+
+- **Homoepitaksi**: film dan substrat dari bahan yang sama, misalnya silikon di atas silikon pada 1.000 sampai 1.200 °C. Gunanya adalah mendapat lapisan dengan kadar doping yang berbeda dan lebih terkendali daripada wafernya.
+- **Heteroepitaksi**: film dan substrat dari bahan berbeda, misalnya galium nitrida di atas safir untuk LED biru. Jarak atom keduanya harus cukup dekat. Kalau selisihnya besar, regangan menumpuk dan film dipenuhi cacat.
+
+Dua alat utamanya:
+
+- **MOCVD**, CVD dengan prekursor logam-organik. Inilah alat yang membuat hampir semua LED dan laser semikonduktor.
+- **MBE**, epitaksi berkas molekul. Ini sebenarnya metode PVD: unsur-unsur murni diuapkan perlahan di dalam vakum ultra tinggi, dengan laju sekitar satu lapis atom per detik. MBE memberi kendali paling halus, dan banyak dipakai dalam penelitian.
+
+<Callout kind="catatan">
+
+Hampir semua chip modern dibangun di atas lapisan epitaksi, bukan langsung di atas wafer. Wafer berfungsi sebagai penopang dan cetakan kristal, sedangkan transistor dibuat di lapisan epitaksi setebal beberapa mikrometer di atasnya.
+
+</Callout>
+
+## Rangkuman
+
+<Summary>
+
+- Pada CVD, gas prekursor bereaksi di permukaan substrat yang panas. Unsur yang diinginkan tertinggal sebagai film, dan hasil sampingnya dipompa keluar.
+- Laju tumbuh dibatasi reaksi permukaan pada suhu rendah dan dibatasi pasokan gas pada suhu tinggi.
+- LPCVD memakai panas dan tekanan rendah: filmnya rapat dan seragam, tetapi suhunya tinggi. PECVD memakai plasma: suhunya rendah, tetapi filmnya kurang rapat.
+- ALD mengalirkan dua prekursor bergantian. Tiap reaksi membatasi diri, sehingga tiap siklus menambah satu lapis dan tebal diatur dengan menghitung siklus.
+- Epitaksi menumbuhkan film kristal tunggal yang meneruskan kisi substratnya, dengan MOCVD atau MBE.
+
+</Summary>

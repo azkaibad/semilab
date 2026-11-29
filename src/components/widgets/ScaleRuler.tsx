@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Slider, Stat } from "@/components/three/controls";
+import { formatNumber } from "@/lib/format";
 
 /** Sizes in nanometres. `row` places the label above (negative) or below the axis. */
 const OBJECTS = [
@@ -20,15 +21,12 @@ const AXIS_Y = 80;
 
 const x = (nm: number) => 30 + ((Math.log10(nm) + 1) / 7) * 300;
 
-const format = (value: number, digits = 1) =>
-  value.toLocaleString("id-ID", { maximumFractionDigits: digits });
-
 function formatLength(nm: number) {
-  if (nm < 1000) return `${format(nm, nm < 10 ? 1 : 0)} nm`;
-  if (nm < 1e6) return `${format(nm / 1000, nm < 1e4 ? 1 : 0)} µm`;
-  if (nm < 1e7) return `${format(nm / 1e6, 1)} mm`;
-  if (nm < 1e9) return `${format(nm / 1e7, 1)} cm`;
-  return `${format(nm / 1e9, 1)} m`;
+  if (nm < 1000) return `${formatNumber(nm, nm < 10 ? 1 : 0)} nm`;
+  if (nm < 1e6) return `${formatNumber(nm / 1000, nm < 1e4 ? 1 : 0)} µm`;
+  if (nm < 1e7) return `${formatNumber(nm / 1e6, 1)} mm`;
+  if (nm < 1e9) return `${formatNumber(nm / 1e7, 1)} cm`;
+  return `${formatNumber(nm / 1e9, 1)} m`;
 }
 
 export function ScaleRuler() {
@@ -93,9 +91,9 @@ export function ScaleRuler() {
           display={formatLength(thickness)}
         />
         <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-          <Stat label="Kira-kira setara" value={`${format(thickness / 0.25, 0)} lapis atom`} />
-          <Stat label="Rambut lebih tebal" value={`${format(70000 / thickness, 0)} kali`} />
-          <Stat label="Wafer lebih tebal" value={`${format(725000 / thickness, 0)} kali`} />
+          <Stat label="Kira-kira setara" value={`${formatNumber(thickness / 0.25, 0)} lapis atom`} />
+          <Stat label="Rambut lebih tebal" value={`${formatNumber(70000 / thickness, 0)} kali`} />
+          <Stat label="Wafer lebih tebal" value={`${formatNumber(725000 / thickness, 0)} kali`} />
           <Stat label="Kalau wafer setinggi gedung 100 lantai" value={`film = ${formatLength(scaled)}`} />
         </dl>
       </div>

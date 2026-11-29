@@ -2,6 +2,9 @@
 
 import { useState } from "react";
 import { Chip, ControlRow, Stat } from "@/components/three/controls";
+import { formatNumber } from "@/lib/format";
+import { photonWavelength } from "@/lib/physics/characterization";
+import { V_T } from "@/lib/physics/constants";
 
 type Material = {
   name: string;
@@ -56,11 +59,6 @@ const MATERIALS: Material[] = [
   },
 ];
 
-/** Thermal energy kT at 300 K, in eV. */
-const KT = 0.0259;
-
-const format = (value: number, digits = 2) =>
-  value.toLocaleString("id-ID", { maximumFractionDigits: digits });
 
 function lightRange(nm: number) {
   if (nm < 380) return "ultraungu";
@@ -76,7 +74,7 @@ export function BandCompare() {
   const gapHeight = material.gap * 12;
   const valenceTop = 160;
   const conductionBottom = valenceTop - gapHeight;
-  const wavelength = isMetal ? 0 : 1240 / material.gap;
+  const wavelength = isMetal ? 0 : photonWavelength(material.gap);
 
   return (
     <figure className="my-8 overflow-hidden rounded-2xl border border-line bg-surface shadow-sm">
@@ -86,7 +84,7 @@ export function BandCompare() {
         aria-label={
           isMetal
             ? `${material.name}: pita terisi sebagian, tanpa celah`
-            : `${material.name}: celah pita ${format(material.gap)} elektronvolt`
+            : `${material.name}: celah pita ${formatNumber(material.gap, 2)} elektronvolt`
         }
         className="w-full bg-bg"
       >
@@ -129,7 +127,7 @@ export function BandCompare() {
               fontWeight="700"
               fill="var(--warm)"
             >
-              {format(material.gap)} eV
+              {formatNumber(material.gap, 2)} eV
             </text>
             <text x="250" y={conductionBottom - 13} fontSize="11" fill="var(--muted)">
               Pita konduksi
@@ -152,10 +150,10 @@ export function BandCompare() {
         <p className="text-sm text-muted">{material.note}</p>
         <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           <Stat label="Jenis" value={<span className="text-sm">{material.kind}</span>} />
-          <Stat label="Celah pita" value={isMetal ? "Tidak ada" : `${format(material.gap)} eV`} />
+          <Stat label="Celah pita" value={isMetal ? "Tidak ada" : `${formatNumber(material.gap, 2)} eV`} />
           <Stat
             label="Dibanding energi termal"
-            value={isMetal ? "–" : `${format(material.gap / KT, 0)} kali`}
+            value={isMetal ? "–" : `${formatNumber(material.gap / V_T, 0)} kali`}
           />
           <Stat
             label="Menyerap cahaya di bawah"
@@ -164,7 +162,7 @@ export function BandCompare() {
                 "–"
               ) : (
                 <span className="text-sm">
-                  {format(wavelength, 0)} nm ({lightRange(wavelength)})
+                  {formatNumber(wavelength, 0)} nm ({lightRange(wavelength)})
                 </span>
               )
             }

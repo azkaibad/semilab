@@ -4,27 +4,22 @@ import { useRef, useState } from "react";
 import { useFrame } from "@react-three/fiber";
 import type * as THREE from "three";
 import { usePrefersReducedMotion } from "@/lib/progress";
-import { K_B } from "@/lib/semiconductor";
+import {
+  cvdGrowthRate as growthRate,
+  cvdReactionRate as reactionRate,
+  CVD_TRANSPORT_LIMIT as TRANSPORT_LIMIT,
+} from "@/lib/physics/processing";
 import { SceneCanvas } from "./SceneCanvas";
 import { TextSprite } from "./TextSprite";
 import { Slider, Stat } from "./controls";
+import { formatNumber } from "@/lib/format";
+import { SCENE } from "@/lib/palette";
 
 const TUBE_HALF = 2.6;
 const TUBE_RADIUS = 0.9;
 const GAS = 70;
 const BYPRODUCT = 30;
 const WAFERS = 9;
-
-/** Activation energy of the surface reaction, eV (polysilicon from silane). */
-const ACTIVATION = 1.7;
-const PREFACTOR = 3.9e10;
-/** Growth rate when gas supply is the bottleneck, nm/min. */
-const TRANSPORT_LIMIT = 200;
-
-const reactionRate = (celsius: number) =>
-  PREFACTOR * Math.exp(-ACTIVATION / (K_B * (celsius + 273.15)));
-const growthRate = (celsius: number) =>
-  1 / (1 / reactionRate(celsius) + 1 / TRANSPORT_LIMIT);
 
 function Flow({ moving, speed }: { moving: boolean; speed: number }) {
   const gas = useRef<THREE.Group>(null);
@@ -62,7 +57,7 @@ function Flow({ moving, speed }: { moving: boolean; speed: number }) {
         {Array.from({ length: GAS }, (_, i) => (
           <mesh key={i} position={scatter(i, TUBE_HALF * 2, -TUBE_HALF)}>
             <sphereGeometry args={[0.04, 10, 10]} />
-            <meshBasicMaterial color="#5ad1ff" toneMapped={false} />
+            <meshBasicMaterial color={SCENE.cyan} toneMapped={false} />
           </mesh>
         ))}
       </group>
@@ -70,7 +65,7 @@ function Flow({ moving, speed }: { moving: boolean; speed: number }) {
         {Array.from({ length: BYPRODUCT }, (_, i) => (
           <mesh key={i} position={scatter(i, 4, -1.6)}>
             <sphereGeometry args={[0.028, 8, 8]} />
-            <meshBasicMaterial color="#cbd5e1" toneMapped={false} />
+            <meshBasicMaterial color={SCENE.slateLight} toneMapped={false} />
           </mesh>
         ))}
       </group>
@@ -99,10 +94,10 @@ function Furnace({ heat }: { heat: number }) {
       ))}
       <mesh position={[0, -0.6, 0]}>
         <boxGeometry args={[3.3, 0.08, 0.5]} />
-        <meshStandardMaterial color="#e2e8f0" transparent opacity={0.6} />
+        <meshStandardMaterial color={SCENE.silver} transparent opacity={0.6} />
       </mesh>
-      <TextSprite text="gas masuk" position={[-TUBE_HALF - 0.1, 1.25, 0]} height={0.26} color="#5ad1ff" />
-      <TextSprite text="ke pompa" position={[TUBE_HALF + 0.1, 1.25, 0]} height={0.26} color="#cbd5e1" />
+      <TextSprite text="gas masuk" position={[-TUBE_HALF - 0.1, 1.25, 0]} height={0.26} color={SCENE.cyan} />
+      <TextSprite text="ke pompa" position={[TUBE_HALF + 0.1, 1.25, 0]} height={0.26} color={SCENE.slateLight} />
       <TextSprite text="pemanas" position={[0, -1.4, 0]} height={0.26} color="#ff8a3c" />
     </group>
   );
@@ -161,9 +156,6 @@ function RatePlot({ celsius }: { celsius: number }) {
   );
 }
 
-const format = (value: number, digits = 1) =>
-  value.toLocaleString("id-ID", { maximumFractionDigits: digits });
-
 export default function CvdExplorer() {
   const [celsius, setCelsius] = useState(620);
   const reducedMotion = usePrefersReducedMotion();
@@ -174,7 +166,7 @@ export default function CvdExplorer() {
   return (
     <figure className="my-8 overflow-hidden rounded-2xl border border-line bg-surface shadow-sm">
       <div className="grid sm:grid-cols-5">
-        <div className="relative aspect-[4/3] bg-[#0b1020] sm:col-span-3">
+        <div className="relative aspect-[4/3] bg-scene sm:col-span-3">
           <SceneCanvas
             direction={[0.35, 0.3, 1]}
             distance={9.5}
@@ -203,10 +195,10 @@ export default function CvdExplorer() {
           display={`${celsius} °C`}
         />
         <dl className="grid grid-cols-3 gap-2">
-          <Stat label="Laju tumbuh" value={`${format(rate, rate < 10 ? 2 : 0)} nm/menit`} />
+          <Stat label="Laju tumbuh" value={`${formatNumber(rate, rate < 10 ? 2 : 0)} nm/menit`} />
           <Stat
             label="Waktu untuk 100 nm"
-            value={minutes >= 120 ? `${format(minutes / 60)} jam` : `${format(minutes, minutes < 10 ? 1 : 0)} menit`}
+            value={minutes >= 120 ? `${formatNumber(minutes / 60, 1)} jam` : `${formatNumber(minutes, minutes < 10 ? 1 : 0)} menit`}
           />
           <Stat label="Laju dibatasi oleh" value={reactionLimited ? "Reaksi permukaan" : "Pasokan gas"} />
         </dl>

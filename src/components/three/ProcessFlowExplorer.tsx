@@ -4,6 +4,7 @@ import { useState } from "react";
 import { SceneCanvas } from "./SceneCanvas";
 import { TextSprite } from "./TextSprite";
 import { Slider, Stat } from "./controls";
+import { SCENE } from "@/lib/palette";
 
 const COLUMNS = 16;
 const WIDTH = 0.4;
@@ -16,11 +17,11 @@ const isContact = (i: number) => i === 4 || i === 11;
 const isMetal = (i: number) => (i >= 3 && i <= 5) || (i >= 10 && i <= 12);
 
 const COLORS = {
-  field: "#7dd3fc",
+  field: SCENE.sky,
   gateOxide: "#e0f2fe",
-  poly: "#f472b6",
+  poly: SCENE.pink,
   insulator: "#a5b4fc",
-  metal: "#e2e8f0",
+  metal: SCENE.silver,
 };
 
 const STEPS = [
@@ -156,7 +157,7 @@ function CrossSection({ step }: { step: number }) {
             {doped && (
               <mesh position={[0, -0.1, 0]}>
                 <boxGeometry args={[WIDTH + 0.002, step >= 7 ? 0.24 : 0.16, DEPTH + 0.01]} />
-                <meshStandardMaterial color={step >= 7 ? "#34d399" : "#86efac"} roughness={0.6} />
+                <meshStandardMaterial color={step >= 7 ? SCENE.green : "#86efac"} roughness={0.6} />
               </mesh>
             )}
             {layers.map(([height, color], index) => {
@@ -202,7 +203,7 @@ export default function ProcessFlowExplorer() {
 
   return (
     <figure className="my-8 overflow-hidden rounded-2xl border border-line bg-surface shadow-sm">
-      <div className="relative aspect-[4/3] w-full bg-[#0b1020] sm:aspect-[16/9]">
+      <div className="relative aspect-[4/3] w-full bg-scene sm:aspect-[16/9]">
         <SceneCanvas
           direction={[0.3, 0.35, 1]}
           distance={9}

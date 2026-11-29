@@ -1,9 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { formatCurrent, junction, V_T } from "@/lib/junction";
+import { formatCurrent, formatNumber, Scientific } from "@/lib/format";
+import { V_T } from "@/lib/physics/constants";
+import { junction } from "@/lib/physics/junction";
 import { usePrefersReducedMotion } from "@/lib/progress";
-import { Scientific } from "@/lib/semiconductor";
 import { JunctionScene } from "./JunctionScene";
 import { SceneCanvas } from "./SceneCanvas";
 import { Chip, ControlRow, Slider, Stat } from "./controls";
@@ -13,9 +14,6 @@ const V_MIN = -2;
 const V_MAX = 0.75;
 const PX_PER_EV = 28;
 const GAP = 1.12;
-
-const format = (value: number, digits = 2) =>
-  value.toLocaleString("id-ID", { maximumFractionDigits: digits });
 
 function BandDiagram({ doping, bias }: { doping: number; bias: number }) {
   const { builtIn, width } = junction(doping, bias);
@@ -41,7 +39,7 @@ function BandDiagram({ doping, bias }: { doping: number; bias: number }) {
     <svg
       viewBox="0 0 300 200"
       role="img"
-      aria-label={`Diagram pita sambungan p-n dengan penghalang ${format(step)} elektronvolt`}
+      aria-label={`Diagram pita sambungan p-n dengan penghalang ${formatNumber(step, 2)} elektronvolt`}
       className="w-full"
     >
       <rect x={150 - half} y="8" width={half * 2} height="184" fill="var(--warm)" opacity="0.08" />
@@ -62,7 +60,7 @@ function BandDiagram({ doping, bias }: { doping: number; bias: number }) {
         pita valensi
       </text>
       <text x="150" y="18" textAnchor="middle" fontSize="9" fontWeight="700" fill="var(--warm)">
-        penghalang {format(step)} eV
+        penghalang {formatNumber(step, 2)} eV
       </text>
     </svg>
   );
@@ -81,7 +79,7 @@ function CurrentCurve({ doping, bias }: { doping: number; bias: number }) {
     <svg
       viewBox="0 0 300 200"
       role="img"
-      aria-label={`Kurva arus terhadap tegangan dioda. Pada ${format(bias)} volt arusnya ${formatCurrent(now)}`}
+      aria-label={`Kurva arus terhadap tegangan dioda. Pada ${formatNumber(bias, 2)} volt arusnya ${formatCurrent(now)}`}
       className="w-full"
     >
       <line x1="30" x2="280" y1="160" y2="160" stroke="var(--line)" />
@@ -96,7 +94,7 @@ function CurrentCurve({ doping, bias }: { doping: number; bias: number }) {
       </text>
       {[-2, -1, 0.5].map((v) => (
         <text key={v} x={x(v)} y="174" textAnchor="middle" fontSize="9" fill="var(--muted)">
-          {format(v)}
+          {formatNumber(v, 2)}
         </text>
       ))}
       <text x={x(0) - 5} y={y(0.1) + 3} textAnchor="end" fontSize="9" fill="var(--muted)">
@@ -125,11 +123,11 @@ export default function JunctionExplorer() {
 
   return (
     <figure className="my-8 overflow-hidden rounded-2xl border border-line bg-surface shadow-sm">
-      <div className="relative aspect-[4/3] w-full bg-[#0b1020] sm:aspect-[16/8]">
+      <div className="relative aspect-[4/3] w-full bg-scene sm:aspect-[16/8]">
         <SceneCanvas
           direction={[0.25, 0.35, 1]}
           distance={9.5}
-          label={`Sambungan p-n pada tegangan ${format(bias)} volt dengan lebar deplesi ${format(state.width, 3)} mikrometer`}
+          label={`Sambungan p-n pada tegangan ${formatNumber(bias, 2)} volt dengan lebar deplesi ${formatNumber(state.width, 3)} mikrometer`}
         >
           <JunctionScene
             halfWidth={halfWidth}
@@ -156,7 +154,7 @@ export default function JunctionExplorer() {
           max={V_MAX}
           step={0.05}
           onChange={setBias}
-          display={`${format(bias)} V · ${
+          display={`${formatNumber(bias, 2)} V · ${
             bias > 0 ? "bias maju" : bias < 0 ? "bias mundur" : "setimbang"
           }`}
         />
@@ -168,8 +166,8 @@ export default function JunctionExplorer() {
           ))}
         </ControlRow>
         <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-          <Stat label="Potensial bawaan" value={`${format(state.builtIn)} V`} />
-          <Stat label="Lebar deplesi" value={`${format(state.width, 3)} µm`} />
+          <Stat label="Potensial bawaan" value={`${formatNumber(state.builtIn, 2)} V`} />
+          <Stat label="Lebar deplesi" value={`${formatNumber(state.width, 3)} µm`} />
           <Stat
             label="Medan puncak"
             value={
@@ -199,7 +197,7 @@ export default function JunctionExplorer() {
       <figcaption className="border-t border-line px-4 py-3 text-sm text-muted sm:px-5">
         Sambungan silikon simetris pada 300 K. Lebar daerah deplesi pada model
         3D digambar relatif terhadap keadaan setimbang, dan tegangan termalnya{" "}
-        {format(V_T * 1000, 1)} mV.
+        {formatNumber(V_T * 1000, 1)} mV.
       </figcaption>
     </figure>
   );

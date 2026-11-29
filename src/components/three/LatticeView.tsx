@@ -11,9 +11,10 @@ import {
   type StructureId,
   type Vec3,
 } from "@/lib/lattice";
+import { SCENE } from "@/lib/palette";
 
 const ATOM_COLOR = "#9db4e6";
-const PLANE_COLOR = "#f5a524";
+const PLANE_COLOR = SCENE.amber;
 const BOND_COLOR = "#5b6b95";
 
 export function Atoms({

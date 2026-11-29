@@ -5,6 +5,7 @@ import type { Vec3 } from "@/lib/lattice";
 import { usePrefersReducedMotion } from "@/lib/progress";
 import { SceneCanvas } from "./SceneCanvas";
 import { Chip, ControlRow, Slider } from "./controls";
+import { SCENE } from "@/lib/palette";
 
 const COUNTS = [1, 2, 4, 8, 27];
 const NEAR = 1.2;
@@ -101,7 +102,7 @@ export default function BandFormation() {
   return (
     <figure className="my-8 overflow-hidden rounded-2xl border border-line bg-surface shadow-sm">
       <div className="grid sm:grid-cols-2">
-        <div className="relative aspect-square bg-[#0b1020]">
+        <div className="relative aspect-square bg-scene">
           <SceneCanvas
             distance={extent * 1.9 + 3}
             autoRotate={rotate && !reducedMotion}
@@ -115,7 +116,7 @@ export default function BandFormation() {
                 </mesh>
                 <mesh>
                   <sphereGeometry args={[0.95, 32, 32]} />
-                  <meshBasicMaterial color="#8296ff" transparent opacity={0.16} depthWrite={false} />
+                  <meshBasicMaterial color={SCENE.indigo} transparent opacity={0.16} depthWrite={false} />
                 </mesh>
               </group>
             ))}

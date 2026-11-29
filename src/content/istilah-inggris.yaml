@@ -1,0 +1,189 @@
+# Istilah Inggris yang sering muncul di buku ajar, datasheet, dan jurnal,
+# beserta padanannya di kursus ini. Dipakai oleh halaman Glosarium dan
+# pencarian, jadi mencari "mean free path" tetap menemukan bagian yang tepat.
+#
+# Setiap entri butuh `inggris` dan salah satu dari:
+#   istilah: istilah yang dicetak tebal di salah satu bab (lihat /glosarium)
+#   bagian:  tautan ke bagian bab, dalam bentuk slug-bab#id-bagian
+# `catatan` boleh ditambahkan untuk menjelaskan singkat.
+# `npm test` memeriksa bahwa setiap istilah dan bagian benar-benar ada.
+
+# Fondasi fisika
+- inggris: covalent bond
+  istilah: ikatan kovalen
+- inggris: lattice constant
+  istilah: konstanta kisi
+- inggris: unit cell
+  istilah: sel satuan
+- inggris: Miller indices
+  istilah: indeks Miller
+- inggris: single crystal
+  istilah: Kristal tunggal
+- inggris: polycrystalline
+  istilah: Polikristal
+- inggris: amorphous
+  istilah: Amorf
+- inggris: grain boundary
+  istilah: batas butir
+- inggris: Pauli exclusion principle
+  istilah: prinsip larangan Pauli
+- inggris: band gap
+  istilah: celah pita
+- inggris: valence band
+  istilah: Pita valensi
+- inggris: conduction band
+  istilah: Pita konduksi
+- inggris: direct band gap
+  istilah: celah langsung
+- inggris: indirect band gap
+  istilah: celah tak langsung
+
+# Fisika semikonduktor
+- inggris: Fermi level
+  istilah: level Fermi
+- inggris: mass action law
+  istilah: hukum aksi massa
+- inggris: mobility
+  istilah: mobilitas
+- inggris: drift velocity
+  istilah: kecepatan drift
+- inggris: diffusion coefficient
+  istilah: koefisien difusi
+- inggris: Einstein relation
+  istilah: hubungan Einstein
+- inggris: recombination
+  istilah: rekombinasi
+- inggris: carrier lifetime
+  istilah: waktu hidup
+- inggris: diffusion length
+  istilah: panjang difusi
+- inggris: depletion region
+  istilah: daerah deplesi
+- inggris: built-in potential
+  istilah: potensial bawaan
+- inggris: forward bias
+  istilah: Bias maju
+- inggris: reverse bias
+  istilah: Bias mundur
+- inggris: saturation current
+  istilah: arus jenuh mundur
+- inggris: threshold voltage
+  istilah: tegangan ambang
+- inggris: channel
+  istilah: kanal
+- inggris: open-circuit voltage
+  istilah: Tegangan rangkaian terbuka
+- inggris: short-circuit current
+  istilah: Arus hubung singkat
+- inggris: maximum power point
+  istilah: Titik daya maksimum
+
+# Teknologi thin film
+- inggris: mean free path
+  istilah: Jalan bebas rata-rata
+- inggris: vapor pressure
+  istilah: tekanan uap
+- inggris: roughing pump
+  istilah: Pompa kasar
+- inggris: backing pump
+  istilah: pompa pendukung
+- inggris: adsorption
+  istilah: adsorpsi
+- inggris: physisorption
+  istilah: Fisisorpsi
+- inggris: chemisorption
+  istilah: Kemisorpsi
+- inggris: surface diffusion
+  istilah: difusi permukaan
+- inggris: sticking coefficient
+  istilah: koefisien lekat
+- inggris: nucleation
+  istilah: nukleasi
+- inggris: critical nucleus
+  istilah: inti kritis
+- inggris: coalescence
+  istilah: Koalesensi
+- inggris: island growth (Volmer-Weber)
+  istilah: Pertumbuhan pulau
+- inggris: adhesion
+  istilah: Adhesi
+- inggris: adhesion layer
+  istilah: lapisan perekat
+- inggris: intrinsic stress
+  istilah: Stress intrinsik
+- inggris: thermal stress
+  istilah: Stress termal
+- inggris: structure zone model
+  istilah: model zona struktur
+- inggris: deposition rate
+  istilah: laju deposisi
+- inggris: electron-beam evaporation
+  istilah: Evaporasi berkas elektron
+- inggris: reactive sputtering
+  istilah: sputtering reaktif
+- inggris: precursor
+  istilah: prekursor
+- inggris: self-limiting
+  istilah: membatasi diri
+- inggris: step coverage
+  bagian: cvd-dan-ald#ald-satu-lapis-atom-setiap-siklus
+  catatan: Seberapa rata film melapisi dinding dan dasar parit dibanding permukaan atas.
+- inggris: conformal coating
+  bagian: cvd-dan-ald#ald-satu-lapis-atom-setiap-siklus
+  catatan: Film yang sama tebal di permukaan atas, dinding, dan dasar parit.
+
+# Proses fabrikasi
+- inggris: float zone
+  istilah: metode zona mengambang
+- inggris: native oxide
+  istilah: oksida alami
+- inggris: RCA clean
+  istilah: pembersihan RCA
+- inggris: ion implantation
+  istilah: Implantasi ion
+- inggris: projected range
+  istilah: jangkauan terproyeksi
+- inggris: dose
+  istilah: Dosis
+- inggris: rapid thermal annealing (RTA)
+  istilah: annealing termal cepat
+- inggris: numerical aperture
+  istilah: apertur numerik
+- inggris: depth of focus
+  istilah: Kedalaman fokus
+- inggris: Rayleigh criterion
+  istilah: rumus Rayleigh
+- inggris: selectivity
+  istilah: Selektivitas
+- inggris: anisotropic etch
+  istilah: anisotropik
+- inggris: isotropic etch
+  istilah: isotropik
+- inggris: endpoint detection
+  istilah: deteksi titik akhir
+- inggris: sidewall passivation
+  istilah: pasivasi dinding
+
+# Karakterisasi
+- inggris: step height
+  istilah: anak tangga
+- inggris: sheet resistance
+  istilah: hambatan lembar
+- inggris: Hall effect
+  istilah: Efek Hall
+- inggris: Bragg's law
+  istilah: hukum Bragg
+- inggris: Scherrer equation
+  istilah: persamaan Scherrer
+- inggris: Stoney equation
+  istilah: persamaan Stoney
+- inggris: absorption edge
+  istilah: tepi serapan
+- inggris: Tauc plot
+  istilah: plot Tauc
+- inggris: interaction volume
+  istilah: volume interaksi
+- inggris: surface roughness
+  istilah: kekasaran
+- inggris: yield
+  istilah: yield

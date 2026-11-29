@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import { Stat } from "@/components/three/controls";
 import { usePrefersReducedMotion } from "@/lib/progress";
+import { formatNumber } from "@/lib/format";
+import { SCENE } from "@/lib/palette";
 
 const SITES = 10;
 const MAX_CYCLES = 8;
@@ -29,9 +31,6 @@ const STEPS = [
     text: "Sisa uap air dan gas hasil samping disapu keluar. Satu siklus selesai, film bertambah satu lapis, dan permukaannya siap untuk siklus berikutnya.",
   },
 ];
-
-const format = (value: number) =>
-  value.toLocaleString("id-ID", { maximumFractionDigits: 2 });
 
 export function AldCycle() {
   const [tick, setTick] = useState(0);
@@ -62,8 +61,8 @@ export function AldCycle() {
         aria-label={`Siklus ALD, ${STEPS[step].title}. Film sudah ${layers} lapis`}
         className="w-full bg-bg"
       >
-        <rect x="34" y={BASE} width="292" height="30" fill="#475569" />
-        <text x="180" y={BASE + 19} textAnchor="middle" fontSize="9" fill="#cbd5e1">
+        <rect x="34" y={BASE} width="292" height="30" fill={SCENE.slate} />
+        <text x="180" y={BASE + 19} textAnchor="middle" fontSize="9" fill={SCENE.slateLight}>
           substrat
         </text>
         {Array.from({ length: layers }, (_, i) => (
@@ -81,8 +80,8 @@ export function AldCycle() {
         {step < 3 &&
           Array.from({ length: SITES }, (_, i) => (
             <g key={i}>
-              <circle cx={siteX(i)} cy={surface - 7} r="6" fill="#5ad1ff" />
-              {step === 2 && <circle cx={siteX(i)} cy={surface - 16} r="4" fill="#f472b6" />}
+              <circle cx={siteX(i)} cy={surface - 7} r="6" fill={SCENE.cyan} />
+              {step === 2 && <circle cx={siteX(i)} cy={surface - 16} r="4" fill={SCENE.pink} />}
             </g>
           ))}
         {floating &&
@@ -92,7 +91,7 @@ export function AldCycle() {
               cx={50 + ((i * 0.618) % 1) * 260}
               cy={18 + ((i * 0.37) % 1) * Math.max(8, surface - 60)}
               r={step === 0 ? 6 : 4}
-              fill={step === 0 ? "#5ad1ff" : "#f472b6"}
+              fill={step === 0 ? SCENE.cyan : SCENE.pink}
               opacity="0.8"
             />
           ))}
@@ -109,7 +108,7 @@ export function AldCycle() {
         </div>
         <dl className="grid grid-cols-3 gap-2">
           <Stat label="Siklus selesai" value={`${layers}`} />
-          <Stat label="Tebal film" value={`${format(layers * PER_CYCLE)} nm`} />
+          <Stat label="Tebal film" value={`${formatNumber(layers * PER_CYCLE, 2)} nm`} />
           <Stat label="Siklus untuk 10 nm" value={`${Math.round(10 / PER_CYCLE)}`} />
         </dl>
         <div className="flex flex-wrap gap-2">

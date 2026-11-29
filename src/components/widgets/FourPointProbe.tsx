@@ -2,7 +2,9 @@
 
 import { useState } from "react";
 import { Chip, ControlRow, Slider, Stat } from "@/components/three/controls";
-import { Scientific } from "@/lib/semiconductor";
+import { Scientific, formatSignificant } from "@/lib/format";
+import { SCENE } from "@/lib/palette";
+import { fourPointVoltage, sheetResistance } from "@/lib/physics/characterization";
 
 /** Resistivity in Ω·cm. */
 const FILMS = [
@@ -12,13 +14,10 @@ const FILMS = [
   { label: "Silikon 10¹⁶ cm⁻³", resistivity: 0.5 },
 ];
 
-const format = (value: number, digits = 2) =>
-  value.toLocaleString("id-ID", { maximumSignificantDigits: 3, maximumFractionDigits: digits });
-
 function formatVoltage(volts: number) {
-  if (volts >= 1) return `${format(volts)} V`;
-  if (volts >= 1e-3) return `${format(volts * 1e3)} mV`;
-  return `${format(volts * 1e6)} µV`;
+  if (volts >= 1) return `${formatSignificant(volts)} V`;
+  if (volts >= 1e-3) return `${formatSignificant(volts * 1e3)} mV`;
+  return `${formatSignificant(volts * 1e6)} µV`;
 }
 
 export function FourPointProbe() {
@@ -28,8 +27,8 @@ export function FourPointProbe() {
 
   const thickness = 10 ** thicknessExponent;
   const { resistivity } = FILMS[film];
-  const sheet = resistivity / (thickness * 1e-7);
-  const voltage = (sheet * current * 1e-3) / 4.532;
+  const sheet = sheetResistance(resistivity, thickness);
+  const voltage = fourPointVoltage(sheet, current);
   const pins = [120, 160, 200, 240];
 
   return (
@@ -41,12 +40,12 @@ export function FourPointProbe() {
         className="w-full bg-bg"
       >
         <rect x="30" y="118" width="300" height="10" fill="var(--warm)" />
-        <rect x="30" y="128" width="300" height="30" fill="#475569" />
+        <rect x="30" y="128" width="300" height="30" fill={SCENE.slate} />
         <path d="M120,118 C120,150 240,150 240,118" fill="none" stroke="var(--accent)" strokeWidth="1.5" strokeDasharray="4 3" />
         {pins.map((x, i) => (
           <g key={x}>
-            <path d={`M${x - 4},60 L${x + 4},60 L${x},118 Z`} fill="#e2e8f0" />
-            <line x1={x} x2={x} y1="60" y2="38" stroke="#e2e8f0" strokeWidth="1.5" />
+            <path d={`M${x - 4},60 L${x + 4},60 L${x},118 Z`} fill={SCENE.silver} />
+            <line x1={x} x2={x} y1="60" y2="38" stroke={SCENE.silver} strokeWidth="1.5" />
             <text x={x} y="108" textAnchor="middle" fontSize="8" fill="#0f172a">
               {i + 1}
             </text>
@@ -57,15 +56,15 @@ export function FourPointProbe() {
         <text x="180" y="19" textAnchor="middle" fontSize="9" fill="var(--accent)">
           arus I
         </text>
-        <path d="M160,38 V30 H200 V38" fill="none" stroke="#34d399" strokeWidth="1.5" />
-        <rect x="166" y="32" width="28" height="16" rx="4" fill="var(--bg)" stroke="#34d399" />
-        <text x="180" y="44" textAnchor="middle" fontSize="9" fill="#34d399">
+        <path d="M160,38 V30 H200 V38" fill="none" stroke={SCENE.green} strokeWidth="1.5" />
+        <rect x="166" y="32" width="28" height="16" rx="4" fill="var(--bg)" stroke={SCENE.green} />
+        <text x="180" y="44" textAnchor="middle" fontSize="9" fill={SCENE.green}>
           V
         </text>
         <text x="36" y="114" fontSize="9" fontWeight="700" fill="var(--warm)">
           film
         </text>
-        <text x="36" y="148" fontSize="9" fill="#cbd5e1">
+        <text x="36" y="148" fontSize="9" fill={SCENE.slateLight}>
           substrat isolator
         </text>
       </svg>
@@ -84,7 +83,7 @@ export function FourPointProbe() {
           max={3.7}
           step={0.05}
           onChange={setThicknessExponent}
-          display={thickness < 1000 ? `${format(thickness, 0)} nm` : `${format(thickness / 1000)} µm`}
+          display={thickness < 1000 ? `${formatSignificant(thickness)} nm` : `${formatSignificant(thickness / 1000)} µm`}
         />
         <Slider
           label="Arus"
@@ -93,7 +92,7 @@ export function FourPointProbe() {
           max={10}
           step={0.1}
           onChange={setCurrent}
-          display={`${format(current, 1)} mA`}
+          display={`${formatSignificant(current)} mA`}
         />
         <dl className="grid grid-cols-3 gap-2">
           <Stat label="Tegangan terbaca" value={formatVoltage(voltage)} />
@@ -101,7 +100,7 @@ export function FourPointProbe() {
             label="Hambatan lembar"
             value={
               sheet >= 0.01 && sheet < 1e5 ? (
-                `${format(sheet)} Ω/□`
+                `${formatSignificant(sheet)} Ω/□`
               ) : (
                 <>
                   <Scientific value={sheet} /> Ω/□

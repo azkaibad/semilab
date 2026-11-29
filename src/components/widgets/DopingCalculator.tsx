@@ -2,28 +2,21 @@
 
 import { useState } from "react";
 import { Chip, ControlRow, Slider, Stat } from "@/components/three/controls";
-import { K_B, MATERIALS, Scientific } from "@/lib/semiconductor";
+import { formatNumber, Scientific } from "@/lib/format";
+import { CARRIER } from "@/lib/palette";
+import { dopedSilicon, SHALLOW_DOPANT_LEVEL as DOPANT_LEVEL, SILICON } from "@/lib/physics/carriers";
 
-const SILICON = MATERIALS[0];
-const KT = K_B * 300;
 const PX_PER_EV = 125;
 const EC_Y = 40;
 const EV_Y = EC_Y + SILICON.gap * PX_PER_EV;
 const MID_Y = (EC_Y + EV_Y) / 2;
-/** Ionisation energy of phosphorus and boron in silicon, in eV. */
-const DOPANT_LEVEL = 0.045;
-
-const format = (value: number, digits = 2) =>
-  value.toLocaleString("id-ID", { maximumFractionDigits: digits });
 
 export function DopingCalculator() {
   const [type, setType] = useState<"n" | "p">("n");
   const [exponent, setExponent] = useState(16);
 
   const doping = 10 ** exponent;
-  const majority = doping;
-  const minority = SILICON.ni300 ** 2 / doping;
-  const shift = KT * Math.log(doping / SILICON.ni300);
+  const { majority, minority, fermiShift: shift, atomsPerDopant } = dopedSilicon(doping);
   const fermiY = type === "n" ? MID_Y - shift * PX_PER_EV : MID_Y + shift * PX_PER_EV;
   const levelY =
     type === "n" ? EC_Y + DOPANT_LEVEL * PX_PER_EV : EV_Y - DOPANT_LEVEL * PX_PER_EV;
@@ -33,7 +26,7 @@ export function DopingCalculator() {
       <svg
         viewBox="0 0 360 220"
         role="img"
-        aria-label={`Diagram pita silikon tipe-${type}: level Fermi ${format(shift)} elektronvolt ${
+        aria-label={`Diagram pita silikon tipe-${type}: level Fermi ${formatNumber(shift, 2)} elektronvolt ${
           type === "n" ? "di atas" : "di bawah"
         } tengah celah`}
         className="w-full bg-bg"
@@ -41,7 +34,7 @@ export function DopingCalculator() {
         <line x1="40" x2="250" y1={EC_Y} y2={EC_Y} stroke="var(--muted)" strokeWidth="2.5" />
         <line x1="40" x2="250" y1={EV_Y} y2={EV_Y} stroke="var(--accent)" strokeWidth="2.5" />
         <line x1="40" x2="250" y1={MID_Y} y2={MID_Y} stroke="var(--line)" strokeDasharray="3 5" />
-        <line x1="60" x2="230" y1={levelY} y2={levelY} stroke={type === "n" ? "#34d399" : "#f472b6"} strokeWidth="2" strokeDasharray="10 8" />
+        <line x1="60" x2="230" y1={levelY} y2={levelY} stroke={type === "n" ? CARRIER.donor : CARRIER.acceptor} strokeWidth="2" strokeDasharray="10 8" />
         <line x1="40" x2="250" y1={fermiY} y2={fermiY} stroke="var(--warm)" strokeWidth="2" strokeDasharray="6 4" />
 
         <text x="258" y={EC_Y - 6} fontSize="10" fill="var(--muted)">
@@ -57,7 +50,7 @@ export function DopingCalculator() {
           x="258"
           y={type === "n" ? levelY + 12 : levelY - 5}
           fontSize="9"
-          fill={type === "n" ? "#34d399" : "#f472b6"}
+          fill={type === "n" ? CARRIER.donor : CARRIER.acceptor}
         >
           {type === "n" ? "tingkat donor" : "tingkat akseptor"}
         </text>
@@ -112,7 +105,7 @@ export function DopingCalculator() {
             label="Satu atom dopan tiap"
             value={
               <>
-                <Scientific value={SILICON.atoms / doping} digits={0} /> atom Si
+                <Scientific value={atomsPerDopant} digits={0} /> atom Si
               </>
             }
           />
@@ -120,7 +113,7 @@ export function DopingCalculator() {
             label="Level Fermi"
             value={
               <span className="text-sm">
-                {format(shift)} eV {type === "n" ? "di atas" : "di bawah"} tengah celah
+                {formatNumber(shift, 2)} eV {type === "n" ? "di atas" : "di bawah"} tengah celah
               </span>
             }
           />

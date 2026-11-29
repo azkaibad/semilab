@@ -1,0 +1,156 @@
+---
+objectives:
+  - Menjelaskan kenapa setiap atom silikon berikatan dengan tepat empat tetangga
+  - Menghitung jumlah atom dalam satu sel satuan
+  - Mengenali struktur kubik sederhana, BCC, FCC, dan intan
+  - Membaca indeks Miller (100), (110), dan (111)
+  - Membedakan kristal tunggal, polikristal, dan amorf
+quiz:
+  - question: Di dalam kristal silikon, setiap atom berikatan dengan berapa atom tetangga?
+    options:
+      - "2"
+      - "4"
+      - "6"
+      - "8"
+    answer: 2
+    explanation: Empat elektron valensi membentuk empat ikatan kovalen yang mengarah ke sudut-sudut tetrahedron.
+  - question: Kenapa atom di sudut kubus hanya dihitung 1/8 untuk satu sel satuan?
+    options:
+      - Karena ukurannya lebih kecil
+      - Karena hanya punya satu ikatan
+      - Karena atom itu dipakai bersama oleh delapan sel yang bertemu di sudut tersebut
+      - Karena energinya lebih rendah
+    answer: 3
+    explanation: Delapan kubus bertemu di setiap sudut, jadi tiap kubus hanya mendapat seperdelapan bagian atom itu.
+  - question: Berapa jumlah atom dalam satu sel satuan silikon?
+    options:
+      - "1"
+      - "2"
+      - "4"
+      - "8"
+    answer: 4
+    explanation: "8 × 1/8 dari sudut, 6 × 1/2 dari sisi, dan 4 atom utuh di dalam: total 8."
+  - question: Sebuah bidang memotong sumbu x di 1 serta sejajar dengan sumbu y dan z. Apa indeks Millernya?
+    options:
+      - (100)
+      - (110)
+      - (111)
+      - (011)
+    answer: 1
+    explanation: Titik potongnya 1, ∞, ∞. Kebalikannya 1, 0, 0, sehingga ditulis (100).
+  - question: Bahan yang tersusun dari banyak butir kristal kecil dengan arah berbeda-beda disebut…
+    options:
+      - Kristal tunggal
+      - Polikristal
+      - Amorf
+      - Epitaksi
+    answer: 2
+    explanation: Setiap butir teratur di dalamnya, tetapi arah antarbutir berbeda dan dipisahkan batas butir.
+---
+
+## Ikatan kovalen
+
+Di Bab 1 kita melihat bahwa silikon punya empat elektron valensi, sedangkan kulit terluarnya stabil kalau berisi delapan. Sebuah atom silikon tidak bisa mengambil empat elektron begitu saja dari tetangganya, karena tetangganya juga silikon dan sama-sama membutuhkannya. Jalan keluarnya adalah berbagi.
+
+Setiap atom silikon memakai satu elektron valensinya bersama satu atom tetangga, dan tetangga itu melakukan hal yang sama. Sepasang elektron yang dipakai bersama ini disebut **ikatan kovalen**. Dengan empat elektron valensi, satu atom membentuk empat ikatan ke empat tetangga, dan kini dikelilingi delapan elektron.
+
+<Callout kind="analogi">
+
+Bayangkan empat orang yang masing-masing mengulurkan satu tangan ke kamu, dan kamu mengulurkan empat tangan ke mereka. Setiap jabat tangan adalah satu ikatan: dua tangan, satu dari tiap pihak.
+
+</Callout>
+
+Keempat ikatan saling tolak karena sama-sama bermuatan negatif, sehingga mengambil posisi sejauh mungkin satu sama lain. Hasilnya adalah bentuk **tetrahedron** dengan sudut antar-ikatan 109,5°. Bentuk inilah yang menentukan susunan kristal silikon.
+
+## Kristal dan sel satuan
+
+**Kristal** adalah padatan yang atom-atomnya tersusun dalam pola yang berulang ke segala arah. Karena polanya berulang, kita tidak perlu menggambar seluruh kristal. Cukup gambar satu kotak kecil yang, kalau disalin dan ditumpuk berkali-kali, menghasilkan seluruh kristal. Kotak ini disebut **sel satuan**.
+
+<Callout kind="analogi">
+
+Sel satuan seperti satu ubin pada lantai bermotif. Satu ubin saja sudah cukup untuk mengetahui pola seluruh lantai.
+
+</Callout>
+
+Untuk kristal kubik, sel satuannya berbentuk kubus dan panjang sisinya disebut **konstanta kisi**, dilambangkan $a$. Untuk silikon,
+
+$$
+a = 0{,}5431\ \text{nm}
+$$
+
+Atom di batas kubus dipakai bersama oleh sel-sel di sebelahnya, jadi cara menghitungnya begini:
+
+- Atom di sudut dipakai delapan sel, dihitung 1/8.
+- Atom di tengah sisi dipakai dua sel, dihitung 1/2.
+- Atom di dalam kubus dihitung penuh.
+
+## Empat struktur yang perlu dikenal
+
+Model di bawah menampilkan empat struktur kubik. Mulailah dari kubik sederhana, lalu BCC dan FCC, dan terakhir intan. Perbesar ukurannya menjadi 2 × 2 × 2 atau 3 × 3 × 3 untuk melihat pola yang berulang.
+
+<CrystalExplorer mode="structures" />
+
+Silikon memakai **struktur intan**. Struktur ini adalah FCC yang ditambah empat atom di dalam kubus, masing-masing berada di pusat sebuah tetrahedron. Jumlah atom per sel satuannya:
+
+$$
+8 \times \tfrac{1}{8} + 6 \times \tfrac{1}{2} + 4 = 8\ \text{atom}
+$$
+
+Dari sini kerapatan atom silikon bisa dihitung, yaitu jumlah atom dibagi volume sel satuan:
+
+$$
+\frac{8}{a^3} = \frac{8}{(5{,}431 \times 10^{-8}\ \text{cm})^3} \approx 5 \times 10^{22}\ \text{atom/cm}^3
+$$
+
+Angka ini akan sering muncul lagi, terutama saat membahas doping. Jarak antara dua atom yang berikatan adalah $\tfrac{\sqrt{3}}{4}a \approx 0{,}235\ \text{nm}$.
+
+<Callout kind="catatan">
+
+Struktur intan hanya mengisi 34% ruang, jauh lebih renggang daripada FCC yang mengisi 74%. Silikon tidak tersusun serapat mungkin karena ikatan kovalennya punya arah yang tetap: empat tetangga, tidak lebih.
+
+</Callout>
+
+## Bidang kristal dan indeks Miller
+
+Kristal tidak sama ke segala arah. Kalau dipotong pada arah yang berbeda, susunan atom di permukaannya berbeda, dan itu memengaruhi laju oksidasi, laju etching, dan sifat listrik permukaan. Karena itu kita butuh cara menamai arah potongan. Cara yang dipakai adalah **indeks Miller**.
+
+Langkah menentukan indeks Miller sebuah bidang:
+
+1. Cari titik potong bidang dengan sumbu x, y, dan z, dalam satuan $a$. Kalau bidang sejajar suatu sumbu, titik potongnya tak hingga.
+2. Ambil kebalikan ketiga angka itu. Kebalikan tak hingga adalah 0.
+3. Kalikan dengan bilangan yang sama sampai semuanya bulat.
+4. Tulis hasilnya dalam kurung tanpa koma: (hkl).
+
+Contoh: bidang yang memotong sumbu x di 1 dan sejajar sumbu y dan z punya titik potong 1, ∞, ∞. Kebalikannya 1, 0, 0, sehingga bidang itu disebut (100).
+
+<CrystalExplorer mode="planes" />
+
+<Callout kind="penting">
+
+Wafer silikon untuk rangkaian terpadu umumnya dipotong pada bidang (100), karena permukaan ini menghasilkan antarmuka silikon dengan oksidanya yang paling sedikit cacat. Orientasi wafer selalu tertulis di spesifikasinya.
+
+</Callout>
+
+## Kristal tunggal, polikristal, dan amorf
+
+Tidak semua padatan teratur sempurna. Berdasarkan seberapa jauh keteraturannya bertahan, bahan dibagi menjadi tiga:
+
+<OrderIllustration />
+
+- **Kristal tunggal.** Seluruh bahan adalah satu kristal. Wafer silikon termasuk jenis ini.
+- **Polikristal.** Terdiri dari banyak butir kristal kecil. Di dalam tiap butir atomnya teratur, tetapi arah antarbutir berbeda. Perbatasan antarbutir disebut batas butir dan menghambat gerak elektron.
+- **Amorf.** Atom masih berikatan dengan tetangganya, tetapi tidak ada pola yang berulang dalam jarak jauh. Kaca adalah contoh yang paling dikenal.
+
+Pembagian ini penting untuk bagian thin film nanti. Lapisan tipis yang dideposisi di atas substrat hampir selalu berupa polikristal atau amorf, dan ukuran butirnya sangat bergantung pada suhu dan cara deposisi. Silikon yang sama bisa menjadi wafer kristal tunggal, polisilikon untuk gate transistor, atau silikon amorf untuk layar dan sel surya lapisan tipis.
+
+## Rangkuman
+
+<Summary>
+
+- Atom silikon membentuk empat ikatan kovalen ke empat tetangga dengan susunan tetrahedron bersudut 109,5°.
+- Kristal adalah susunan atom yang berulang. Sel satuan adalah kotak terkecil yang mewakili seluruh pola.
+- Silikon berstruktur intan dengan 8 atom per sel satuan, konstanta kisi 0,5431 nm, dan kerapatan sekitar 5 × 10²² atom/cm³.
+- Indeks Miller (hkl) menamai bidang kristal. Wafer silikon umumnya berorientasi (100).
+- Bahan bisa berupa kristal tunggal, polikristal, atau amorf. Lapisan tipis biasanya polikristal atau amorf.
+
+</Summary>

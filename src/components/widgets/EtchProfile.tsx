@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { Chip, ControlRow, Slider, Stat } from "@/components/three/controls";
+import { formatNumber } from "@/lib/format";
+import { SCENE } from "@/lib/palette";
 
 const PRESETS = [
   { label: "Wet etch", anisotropy: 0 },
@@ -16,9 +18,6 @@ const LEFT = 140;
 const RIGHT = 220;
 /** Film thickness the drawing stands for, nm. */
 const FILM_NM = 500;
-
-const format = (value: number, digits = 0) =>
-  value.toLocaleString("id-ID", { maximumFractionDigits: digits });
 
 export function EtchProfile() {
   const [anisotropy, setAnisotropy] = useState(0);
@@ -40,11 +39,11 @@ export function EtchProfile() {
       <svg
         viewBox="0 0 360 180"
         role="img"
-        aria-label={`Profil hasil etch: kedalaman ${format((depth / FILM) * FILM_NM)} nanometer, undercut ${format((undercut / FILM) * FILM_NM)} nanometer di tiap sisi`}
+        aria-label={`Profil hasil etch: kedalaman ${formatNumber((depth / FILM) * FILM_NM, 0)} nanometer, undercut ${formatNumber((undercut / FILM) * FILM_NM, 0)} nanometer di tiap sisi`}
         className="w-full bg-bg"
       >
-        <rect x="20" y={TOP + FILM} width="320" height="54" fill="#475569" />
-        <rect x="20" y={TOP} width="320" height={FILM} fill="#7dd3fc" />
+        <rect x="20" y={TOP + FILM} width="320" height="54" fill={SCENE.slate} />
+        <rect x="20" y={TOP} width="320" height={FILM} fill={SCENE.sky} />
         <path d={cavity} fill="var(--bg)" />
         <rect x="20" y={TOP - 16} width={LEFT - 20} height="16" fill="#e11d48" />
         <rect x={RIGHT} y={TOP - 16} width={340 - RIGHT} height="16" fill="#e11d48" />
@@ -54,7 +53,7 @@ export function EtchProfile() {
         <text x="28" y={TOP + FILM / 2 + 3} fontSize="9" fill="#0f172a" fontWeight="700">
           film
         </text>
-        <text x="28" y={TOP + FILM + 30} fontSize="9" fill="#cbd5e1">
+        <text x="28" y={TOP + FILM + 30} fontSize="9" fill={SCENE.slateLight}>
           lapisan di bawahnya
         </text>
         <text x="180" y="20" textAnchor="middle" fontSize="9" fill="var(--muted)">
@@ -80,7 +79,7 @@ export function EtchProfile() {
           max={1}
           step={0.05}
           onChange={setAnisotropy}
-          display={anisotropy === 0 ? "0 (isotropik)" : anisotropy === 1 ? "1 (tegak sempurna)" : format(anisotropy, 2)}
+          display={anisotropy === 0 ? "0 (isotropik)" : anisotropy === 1 ? "1 (tegak sempurna)" : formatNumber(anisotropy, 2)}
         />
         <Slider
           label="Lama etch"
@@ -91,8 +90,8 @@ export function EtchProfile() {
           onChange={setProgress}
           display={
             progress <= 1
-              ? `${format(progress * 100)}% tebal film`
-              : `over-etch ${format((progress - 1) * 100)}%`
+              ? `${formatNumber(progress * 100, 0)}% tebal film`
+              : `over-etch ${formatNumber((progress - 1) * 100, 0)}%`
           }
         />
         <Slider
@@ -105,14 +104,14 @@ export function EtchProfile() {
           display={`${selectivity} : 1`}
         />
         <dl className="grid grid-cols-3 gap-2">
-          <Stat label="Undercut tiap sisi" value={`${format((undercut / FILM) * FILM_NM)} nm`} />
+          <Stat label="Undercut tiap sisi" value={`${formatNumber((undercut / FILM) * FILM_NM, 0)} nm`} />
           <Stat
             label="Lebar bukaan melebar"
-            value={`${format(((undercut * 2) / FILM) * FILM_NM)} nm`}
+            value={`${formatNumber(((undercut * 2) / FILM) * FILM_NM, 0)} nm`}
           />
           <Stat
             label="Lapisan bawah termakan"
-            value={`${format(((over * FILM) / selectivity / FILM) * FILM_NM)} nm`}
+            value={`${formatNumber(((over * FILM) / selectivity / FILM) * FILM_NM, 0)} nm`}
           />
         </dl>
       </div>

@@ -1,6 +1,7 @@
 "use client";
 
 import { TextSprite } from "./TextSprite";
+import { SCENE } from "@/lib/palette";
 
 /** Arrow along the x axis with a label, used to show field or flow direction. */
 export function FieldArrow({
@@ -8,7 +9,7 @@ export function FieldArrow({
   length,
   direction = 1,
   label,
-  color = "#f5a524",
+  color = SCENE.amber,
 }: {
   position: [number, number, number];
   length: number;

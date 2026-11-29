@@ -2,26 +2,20 @@
 
 import { useState } from "react";
 import { Chip, ControlRow, Slider, Stat } from "@/components/three/controls";
-import { K_B, Scientific } from "@/lib/semiconductor";
-
-const Q = 1.602e-19;
-/** Saturation velocity of carriers in silicon, cm/s. */
-const V_SAT = 1.0e7;
-
-/** Empirical carrier mobility in silicon at 300 K versus doping, in cm²/V·s. */
-function mobility(type: "n" | "p", doping: number) {
-  return type === "n"
-    ? 68.5 + (1414 - 68.5) / (1 + (doping / 9.2e16) ** 0.711)
-    : 44.9 + (470.5 - 44.9) / (1 + (doping / 2.23e17) ** 0.719);
-}
-
-const format = (value: number, digits = 2) =>
-  value.toLocaleString("id-ID", { maximumFractionDigits: digits });
+import { formatNumber, Scientific } from "@/lib/format";
+import { CARRIER } from "@/lib/palette";
+import {
+  type CarrierType,
+  diffusivity as einstein,
+  driftVelocity,
+  mobility,
+  resistivity as resistivityOf,
+} from "@/lib/physics/transport";
 
 const plotX = (exponent: number) => 44 + ((exponent - 14) / 5) * 290;
 const plotY = (mu: number) => 178 - (mu / 1500) * 160;
 
-function curve(type: "n" | "p") {
+function curve(type: CarrierType) {
   return Array.from({ length: 51 }, (_, i) => {
     const exponent = 14 + (i / 50) * 5;
     return `${i === 0 ? "M" : "L"}${plotX(exponent).toFixed(1)},${plotY(
@@ -31,16 +25,16 @@ function curve(type: "n" | "p") {
 }
 
 export function TransportCalculator() {
-  const [type, setType] = useState<"n" | "p">("n");
+  const [type, setType] = useState<CarrierType>("n");
   const [exponent, setExponent] = useState(16);
   const [fieldExponent, setFieldExponent] = useState(3);
 
   const doping = 10 ** exponent;
   const field = 10 ** fieldExponent;
   const mu = mobility(type, doping);
-  const resistivity = 1 / (Q * doping * mu);
-  const velocity = (mu * field) / (1 + (mu * field) / V_SAT);
-  const diffusivity = mu * K_B * 300;
+  const resistivity = resistivityOf(type, doping);
+  const velocity = driftVelocity(mu, field);
+  const diffusivity = einstein(mu);
 
   return (
     <figure className="my-8 overflow-hidden rounded-2xl border border-line bg-surface shadow-sm">
@@ -49,7 +43,7 @@ export function TransportCalculator() {
         role="img"
         aria-label={`Grafik mobilitas terhadap konsentrasi dopan. Mobilitas ${
           type === "n" ? "elektron" : "hole"
-        } saat ini ${format(mu, 0)} sentimeter persegi per volt detik`}
+        } saat ini ${formatNumber(mu, 0)} sentimeter persegi per volt detik`}
         className="w-full bg-bg"
       >
         <line x1="44" x2="334" y1="178" y2="178" stroke="var(--line)" />
@@ -73,9 +67,9 @@ export function TransportCalculator() {
         <text x="50" y="12" fontSize="9" fill="var(--muted)">
           mobilitas (cm²/V·s)
         </text>
-        <path d={curve("n")} fill="none" stroke="#5ad1ff" strokeWidth={type === "n" ? 2.5 : 1.2} opacity={type === "n" ? 1 : 0.5} />
+        <path d={curve("n")} fill="none" stroke={CARRIER.electron} strokeWidth={type === "n" ? 2.5 : 1.2} opacity={type === "n" ? 1 : 0.5} />
         <path d={curve("p")} fill="none" stroke="var(--warm)" strokeWidth={type === "p" ? 2.5 : 1.2} opacity={type === "p" ? 1 : 0.5} />
-        <text x="120" y={plotY(1400) - 5} fontSize="9" fill="#5ad1ff">
+        <text x="120" y={plotY(1400) - 5} fontSize="9" fill={CARRIER.electron}>
           elektron
         </text>
         <text x="120" y={plotY(470) - 5} fontSize="9" fill="var(--warm)">
@@ -120,12 +114,12 @@ export function TransportCalculator() {
           }
         />
         <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-          <Stat label="Mobilitas" value={`${format(mu, 0)} cm²/V·s`} />
+          <Stat label="Mobilitas" value={`${formatNumber(mu, 0)} cm²/V·s`} />
           <Stat
             label="Resistivitas"
             value={
               resistivity >= 0.01 ? (
-                `${format(resistivity, resistivity < 1 ? 3 : 1)} Ω·cm`
+                `${formatNumber(resistivity, resistivity < 1 ? 3 : 1)} Ω·cm`
               ) : (
                 <>
                   <Scientific value={resistivity} /> Ω·cm
@@ -141,7 +135,7 @@ export function TransportCalculator() {
               </>
             }
           />
-          <Stat label="Koefisien difusi" value={`${format(diffusivity, 1)} cm²/s`} />
+          <Stat label="Koefisien difusi" value={`${formatNumber(diffusivity, 1)} cm²/s`} />
         </dl>
       </div>
       <figcaption className="border-t border-line px-4 py-3 text-sm text-muted sm:px-5">

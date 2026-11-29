@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { Chip, ControlRow, Slider, Stat } from "@/components/three/controls";
 import { spectrumToColor } from "@/lib/color";
+import { formatNumber } from "@/lib/format";
+import { filmTransmittance as transmittance, photonWavelength } from "@/lib/physics/characterization";
 
 const MATERIALS = [
   { label: "ZnO", gap: 3.3 },
@@ -12,23 +14,11 @@ const MATERIALS = [
   { label: "GaAs", gap: 1.42 },
 ];
 
-/** Fraction of light transmitted through a direct-gap film of the given thickness in nm. */
-function transmittance(gap: number, thickness: number, nm: number) {
-  const energy = 1240 / nm;
-  if (energy <= gap) return 0.88;
-  // Absorption coefficient in 1/cm, rising as the square root above the gap.
-  const absorption = (5e4 * Math.sqrt(energy - gap)) / energy;
-  return 0.88 * Math.exp(-absorption * thickness * 1e-7 * 10);
-}
-
-const format = (value: number, digits = 0) =>
-  value.toLocaleString("id-ID", { maximumFractionDigits: digits });
-
 export function UvVisSpectrum() {
   const [material, setMaterial] = useState(2);
   const [thickness, setThickness] = useState(300);
   const { gap } = MATERIALS[material];
-  const edge = 1240 / gap;
+  const edge = photonWavelength(gap);
 
   const x = (nm: number) => 44 + ((nm - 300) / 700) * 280;
   const y = (value: number) => 150 - value * 134;
@@ -44,7 +34,7 @@ export function UvVisSpectrum() {
       <svg
         viewBox="0 0 360 184"
         role="img"
-        aria-label={`Spektrum transmisi ${MATERIALS[material].label}: cahaya dengan panjang gelombang di bawah ${format(edge)} nanometer diserap`}
+        aria-label={`Spektrum transmisi ${MATERIALS[material].label}: cahaya dengan panjang gelombang di bawah ${formatNumber(edge, 0)} nanometer diserap`}
         className="w-full bg-bg"
       >
         <rect x={x(380)} y="16" width={x(780) - x(380)} height="134" fill="var(--ink)" opacity="0.04" />
@@ -97,8 +87,8 @@ export function UvVisSpectrum() {
           display={`${thickness} nm`}
         />
         <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-          <Stat label="Tepi serapan" value={`${format(edge)} nm`} />
-          <Stat label="Celah pita" value={`${format(gap, 2)} eV`} />
+          <Stat label="Tepi serapan" value={`${formatNumber(edge, 0)} nm`} />
+          <Stat label="Celah pita" value={`${formatNumber(gap, 2)} eV`} />
           <Stat label="Letak tepi" value={<span className="text-sm">{region}</span>} />
           <Stat
             label="Warna film kira-kira"

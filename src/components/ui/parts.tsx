@@ -1,24 +1,10 @@
 import type { ReactNode } from "react";
 import katex from "katex";
 
-export function Section({
-  id,
-  title,
-  children,
-}: {
-  id: string;
-  title: string;
-  children: ReactNode;
-}) {
-  return (
-    <section id={id} className="mt-14 scroll-mt-24">
-      <h2 className="text-2xl font-semibold tracking-tight">{title}</h2>
-      <div className="prose-bab mt-4">{children}</div>
-    </section>
-  );
-}
-
-/** Inline or block formula rendered on the server with KaTeX. */
+/**
+ * Inline or block formula rendered on the server with KaTeX. In MDX, prefer
+ * $…$ (inline) and $$…$$ (display); this component stays for use from TSX.
+ */
 export function Formula({ tex, block = false }: { tex: string; block?: boolean }) {
   const html = katex.renderToString(tex, {
     displayMode: block,
@@ -62,18 +48,16 @@ export function Term({ children }: { children: ReactNode }) {
   return <strong className="font-semibold text-ink">{children}</strong>;
 }
 
-export function Summary({ points }: { points: ReactNode[] }) {
-  return (
-    <ul className="space-y-2">
-      {points.map((point, i) => (
-        <li key={i} className="flex gap-3">
-          <span
-            aria-hidden
-            className="mt-2 size-1.5 shrink-0 rounded-full bg-accent"
-          />
-          <span>{point}</span>
-        </li>
-      ))}
-    </ul>
-  );
+/**
+ * Wraps the bullet list at the end of a chapter. In MDX:
+ *
+ *   <Summary>
+ *
+ *   - first point
+ *   - second point
+ *
+ *   </Summary>
+ */
+export function Summary({ children }: { children: ReactNode }) {
+  return <div className="summary-list">{children}</div>;
 }

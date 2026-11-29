@@ -7,6 +7,8 @@ import { usePrefersReducedMotion } from "@/lib/progress";
 import { SceneCanvas } from "./SceneCanvas";
 import { TextSprite } from "./TextSprite";
 import { Chip, ControlRow, Slider, Stat } from "./controls";
+import { formatNumber } from "@/lib/format";
+import { SCENE } from "@/lib/palette";
 
 /** Scene width of the scanned square; it stands for 1 µm. */
 const SIZE = 4;
@@ -126,11 +128,11 @@ function Scanner({
       <group ref={tip}>
         <mesh position={[0, 0.15, 0]} rotation={[Math.PI, 0, 0]}>
           <coneGeometry args={[0.07 + radius * 0.25, 0.3, 20]} />
-          <meshStandardMaterial color="#e2e8f0" metalness={0.5} roughness={0.3} />
+          <meshStandardMaterial color={SCENE.silver} metalness={0.5} roughness={0.3} />
         </mesh>
         <mesh position={[0.7, 0.32, 0]}>
           <boxGeometry args={[1.6, 0.04, 0.28]} />
-          <meshStandardMaterial color="#aab4d4" metalness={0.6} roughness={0.3} />
+          <meshStandardMaterial color={SCENE.wafer} metalness={0.6} roughness={0.3} />
         </mesh>
         <mesh position={[-0.35, 1.02, 0]} rotation={[0, 0, -0.47]}>
           <boxGeometry args={[0.025, 1.6, 0.025]} />
@@ -146,9 +148,6 @@ function Scanner({
     </group>
   );
 }
-
-const format = (value: number, digits = 0) =>
-  value.toLocaleString("id-ID", { maximumFractionDigits: digits });
 
 /** Root-mean-square roughness of a height function sampled on the image grid, in scene units. */
 function roughness(value: (x: number, z: number) => number) {
@@ -176,7 +175,7 @@ export default function AfmExplorer() {
   return (
     <figure className="my-8 overflow-hidden rounded-2xl border border-line bg-surface shadow-sm">
       <div className="grid sm:grid-cols-5">
-        <div className="relative aspect-[4/3] bg-[#0b1020] sm:col-span-3">
+        <div className="relative aspect-[4/3] bg-scene sm:col-span-3">
           <SceneCanvas
             direction={[0.55, 0.6, 1]}
             distance={8.5}
@@ -220,11 +219,11 @@ export default function AfmExplorer() {
           max={0.5}
           step={0.02}
           onChange={setRadius}
-          display={`${format(radius * NM_PER_UNIT)} nm`}
+          display={`${formatNumber(radius * NM_PER_UNIT, 0)} nm`}
         />
         <dl className="grid grid-cols-3 gap-2">
-          <Stat label="Kekasaran sebenarnya" value={`${format(actual * NM_PER_UNIT, 1)} nm`} />
-          <Stat label="Kekasaran terukur" value={`${format(recorded * NM_PER_UNIT, 1)} nm`} />
+          <Stat label="Kekasaran sebenarnya" value={`${formatNumber(actual * NM_PER_UNIT, 1)} nm`} />
+          <Stat label="Kekasaran terukur" value={`${formatNumber(recorded * NM_PER_UNIT, 1)} nm`} />
           <Stat
             label="Keadaan ujung"
             value={radius < 0.07 ? "Tajam" : radius < 0.2 ? "Agak tumpul" : "Tumpul"}

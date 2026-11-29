@@ -2,14 +2,12 @@
 
 import { useState } from "react";
 import { Chip, ControlRow, Slider, Stat } from "@/components/three/controls";
-import { Scientific } from "@/lib/semiconductor";
+import { Scientific, formatSignificant } from "@/lib/format";
+import { CARRIER, SCENE } from "@/lib/palette";
+import { hallVoltage } from "@/lib/physics/characterization";
 
-const Q = 1.602e-19;
 /** Sample thickness, m. */
 const THICKNESS = 500e-6;
-
-const format = (value: number) =>
-  value.toLocaleString("id-ID", { maximumSignificantDigits: 3 });
 
 export function HallEffect() {
   const [holes, setHoles] = useState(false);
@@ -18,12 +16,11 @@ export function HallEffect() {
   const [current, setCurrent] = useState(1);
 
   const density = 10 ** exponent;
-  const magnitude = (current * 1e-3 * field) / (Q * density * 1e6 * THICKNESS);
-  const voltage = holes ? magnitude : -magnitude;
+  const voltage = hallVoltage(current, field, density, THICKNESS, holes);
   const millivolts = voltage * 1000;
   // Both carrier types are pushed to the same edge; only their charge differs.
   const sign = holes ? "+" : "−";
-  const carrier = holes ? "var(--warm)" : "#5ad1ff";
+  const carrier = holes ? "var(--warm)" : CARRIER.electron;
 
   return (
     <figure className="my-8 overflow-hidden rounded-2xl border border-line bg-surface shadow-sm">
@@ -33,7 +30,7 @@ export function HallEffect() {
         aria-label={`Efek Hall pada sampel tipe-${holes ? "p" : "n"}: pembawa muatan terdorong ke tepi atas, dan tegangan Hall bernilai ${holes ? "positif" : "negatif"}`}
         className="w-full bg-bg"
       >
-        <rect x="70" y="56" width="220" height="80" rx="4" fill="#475569" />
+        <rect x="70" y="56" width="220" height="80" rx="4" fill={SCENE.slate} />
         <text x="180" y="150" textAnchor="middle" fontSize="9" fill="var(--muted)">
           arus I →
         </text>
@@ -56,9 +53,9 @@ export function HallEffect() {
             </text>
           </g>
         ))}
-        <path d="M276,56 V40 H316 V150 H276 V136" fill="none" stroke="#34d399" strokeWidth="1.4" />
-        <rect x="296" y="72" width="40" height="20" rx="4" fill="var(--bg)" stroke="#34d399" />
-        <text x="316" y="86" textAnchor="middle" fontSize="9" fill="#34d399">
+        <path d="M276,56 V40 H316 V150 H276 V136" fill="none" stroke={SCENE.green} strokeWidth="1.4" />
+        <rect x="296" y="72" width="40" height="20" rx="4" fill="var(--bg)" stroke={SCENE.green} />
+        <text x="316" y="86" textAnchor="middle" fontSize="9" fill={SCENE.green}>
           V Hall
         </text>
         <text x="76" y="50" fontSize="9" fill={carrier}>
@@ -94,7 +91,7 @@ export function HallEffect() {
           max={1}
           step={0.05}
           onChange={setField}
-          display={`${format(field)} T`}
+          display={`${formatSignificant(field)} T`}
         />
         <Slider
           label="Arus"
@@ -103,15 +100,15 @@ export function HallEffect() {
           max={10}
           step={0.1}
           onChange={setCurrent}
-          display={`${format(current)} mA`}
+          display={`${formatSignificant(current)} mA`}
         />
         <dl className="grid grid-cols-2 gap-2">
           <Stat
             label="Tegangan Hall"
             value={
               Math.abs(millivolts) >= 0.1
-                ? `${format(millivolts)} mV`
-                : `${format(millivolts * 1000)} µV`
+                ? `${formatSignificant(millivolts)} mV`
+                : `${formatSignificant(millivolts * 1000)} µV`
             }
           />
           <Stat

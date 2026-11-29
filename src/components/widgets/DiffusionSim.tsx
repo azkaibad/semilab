@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { usePrefersReducedMotion } from "@/lib/progress";
+import { SCENE } from "@/lib/palette";
+import { useInView } from "@/lib/useInView";
 
 const WIDTH = 640;
 const HEIGHT = 220;
@@ -15,10 +17,13 @@ export function DiffusionSim() {
   const [paused, setPaused] = useState(false);
   const running = !paused && !reducedMotion;
   const runningRef = useRef(running);
+  const visible = useInView(canvas);
+  const visibleRef = useRef(visible);
 
   useEffect(() => {
     runningRef.current = running;
-  }, [running]);
+    visibleRef.current = visible;
+  }, [running, visible]);
 
   useEffect(() => {
     const element = canvas.current;
@@ -26,8 +31,8 @@ export function DiffusionSim() {
     if (!element || !context) return;
 
     const style = getComputedStyle(element);
-    const dotColor = style.getPropertyValue("--accent").trim() || "#8296ff";
-    const barColor = style.getPropertyValue("--warm").trim() || "#f5a524";
+    const dotColor = style.getPropertyValue("--accent").trim() || SCENE.indigo;
+    const barColor = style.getPropertyValue("--warm").trim() || SCENE.amber;
 
     const particles = Array.from({ length: COUNT }, () => ({
       x: Math.random() * WIDTH * 0.12,
@@ -36,6 +41,11 @@ export function DiffusionSim() {
 
     let frame = 0;
     const draw = () => {
+      // Off screen: keep the loop alive but skip the work.
+      if (!visibleRef.current) {
+        frame = requestAnimationFrame(draw);
+        return;
+      }
       if (runningRef.current) {
         for (const particle of particles) {
           particle.x += (Math.random() - 0.5) * 9;

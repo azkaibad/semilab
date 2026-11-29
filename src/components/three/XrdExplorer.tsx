@@ -4,9 +4,16 @@ import { useState } from "react";
 import { SceneCanvas } from "./SceneCanvas";
 import { TextSprite } from "./TextSprite";
 import { Chip, ControlRow, Slider, Stat } from "./controls";
+import {
+  braggSpacing,
+  braggTwoTheta,
+  cubicSpacing,
+  scherrerWidth,
+} from "@/lib/physics/characterization";
+import { formatNumber } from "@/lib/format";
+import { SCENE } from "@/lib/palette";
 
-/** Wavelength of copper K-alpha X-rays, in ångström. */
-const WAVELENGTH = 1.5406;
+const radians = (degrees: number) => (degrees * Math.PI) / 180;
 const MIN = 20;
 const MAX = 90;
 
@@ -17,13 +24,11 @@ const MATERIALS: { label: string; a: number; peaks: [string, number, number][] }
   { label: "Emas", a: 4.0782, peaks: [["111", 3, 100], ["200", 4, 52], ["220", 8, 32], ["311", 11, 36]] },
 ];
 
-const radians = (degrees: number) => (degrees * Math.PI) / 180;
-
 function peakList(material: number) {
   const { a, peaks } = MATERIALS[material];
   return peaks.map(([name, sum, intensity]) => {
-    const spacing = a / Math.sqrt(sum);
-    return { name, spacing, intensity, angle: (2 * Math.asin(WAVELENGTH / (2 * spacing)) * 180) / Math.PI };
+    const spacing = cubicSpacing(a, sum);
+    return { name, spacing, intensity, angle: braggTwoTheta(spacing) };
   });
 }
 
@@ -31,8 +36,7 @@ function peakList(material: number) {
 function intensityAt(material: number, size: number, twoTheta: number) {
   return peakList(material).reduce((total, peak) => {
     // Scherrer broadening plus a small instrument width, in degrees.
-    const width =
-      ((0.9 * WAVELENGTH) / (size * 10 * Math.cos(radians(peak.angle / 2)))) * (180 / Math.PI) + 0.1;
+    const width = scherrerWidth(size, peak.angle) + 0.1;
     const sigma = width / 2.355;
     return total + peak.intensity * Math.exp(-((twoTheta - peak.angle) ** 2) / (2 * sigma * sigma));
   }, 0);
@@ -72,15 +76,15 @@ function Crystal({ theta, strength }: { theta: number; strength: number }) {
       ))}
       <mesh position={[-3.3 * Math.cos(theta), 3.3 * Math.sin(theta) - 0.27, 0]}>
         <boxGeometry args={[0.35, 0.35, 0.35]} />
-        <meshStandardMaterial color="#f5a524" />
+        <meshStandardMaterial color={SCENE.amber} />
       </mesh>
       <mesh position={[3.3 * Math.cos(theta), 3.3 * Math.sin(theta) - 0.27, 0]}>
         <boxGeometry args={[0.35, 0.35, 0.35]} />
-        <meshStandardMaterial color="#34d399" emissive="#34d399" emissiveIntensity={strength * 1.5} />
+        <meshStandardMaterial color={SCENE.green} emissive={SCENE.green} emissiveIntensity={strength * 1.5} />
       </mesh>
-      <TextSprite text="sumber sinar-X" position={[-3.3 * Math.cos(theta), 3.3 * Math.sin(theta) + 0.25, 0]} height={0.24} color="#f5a524" />
-      <TextSprite text="detektor" position={[3.3 * Math.cos(theta), 3.3 * Math.sin(theta) + 0.25, 0]} height={0.24} color="#34d399" />
-      <TextSprite text="bidang atom" position={[0, -2.1, 0]} height={0.24} color="#aab4d4" />
+      <TextSprite text="sumber sinar-X" position={[-3.3 * Math.cos(theta), 3.3 * Math.sin(theta) + 0.25, 0]} height={0.24} color={SCENE.amber} />
+      <TextSprite text="detektor" position={[3.3 * Math.cos(theta), 3.3 * Math.sin(theta) + 0.25, 0]} height={0.24} color={SCENE.green} />
+      <TextSprite text="bidang atom" position={[0, -2.1, 0]} height={0.24} color={SCENE.wafer} />
     </group>
   );
 }
@@ -124,9 +128,6 @@ function Pattern({ material, size, twoTheta }: { material: number; size: number;
   );
 }
 
-const format = (value: number, digits = 2) =>
-  value.toLocaleString("id-ID", { maximumFractionDigits: digits });
-
 export default function XrdExplorer() {
   const [material, setMaterial] = useState(0);
   const [twoTheta, setTwoTheta] = useState(28.4);
@@ -139,16 +140,16 @@ export default function XrdExplorer() {
   );
   const onPeak = intensity > nearest.intensity * 0.5;
   // Plane spacing that would satisfy Bragg's law at the current angle.
-  const probed = WAVELENGTH / (2 * Math.sin(radians(twoTheta / 2)));
+  const probed = braggSpacing(twoTheta);
 
   return (
     <figure className="my-8 overflow-hidden rounded-2xl border border-line bg-surface shadow-sm">
       <div className="grid sm:grid-cols-5">
-        <div className="relative aspect-[4/3] bg-[#0b1020] sm:col-span-3">
+        <div className="relative aspect-[4/3] bg-scene sm:col-span-3">
           <SceneCanvas
             direction={[0.1, 0.15, 1]}
             distance={9.5}
-            label={`Sinar-X dipantulkan bidang-bidang atom pada sudut theta ${format(twoTheta / 2, 1)} derajat. ${onPeak ? "Pantulan saling menguatkan" : "Pantulan saling meniadakan"}`}
+            label={`Sinar-X dipantulkan bidang-bidang atom pada sudut theta ${formatNumber(twoTheta / 2, 1)} derajat. ${onPeak ? "Pantulan saling menguatkan" : "Pantulan saling meniadakan"}`}
           >
             <Crystal theta={radians(twoTheta / 2)} strength={Math.min(1, intensity / 100)} />
           </SceneCanvas>
@@ -183,7 +184,7 @@ export default function XrdExplorer() {
           max={MAX}
           step={0.1}
           onChange={setTwoTheta}
-          display={`${format(twoTheta, 1)}°`}
+          display={`${formatNumber(twoTheta, 1)}°`}
         />
         <ControlRow label="Lompat ke puncak">
           {peaks.map((peak) => (
@@ -207,10 +208,10 @@ export default function XrdExplorer() {
         />
         <dl className="grid grid-cols-3 gap-2">
           <Stat label="Keadaan" value={onPeak ? "Saling menguatkan" : "Saling meniadakan"} />
-          <Stat label="Jarak bidang yang cocok" value={`${format(probed, 3)} Å`} />
+          <Stat label="Jarak bidang yang cocok" value={`${formatNumber(probed, 3)} Å`} />
           <Stat
             label={`Bidang (${nearest.name}) terdekat`}
-            value={`${format(nearest.spacing, 3)} Å di ${format(nearest.angle, 1)}°`}
+            value={`${formatNumber(nearest.spacing, 3)} Å di ${formatNumber(nearest.angle, 1)}°`}
           />
         </dl>
       </div>

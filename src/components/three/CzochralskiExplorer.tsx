@@ -7,6 +7,8 @@ import { usePrefersReducedMotion } from "@/lib/progress";
 import { SceneCanvas } from "./SceneCanvas";
 import { TextSprite } from "./TextSprite";
 import { Slider, Stat } from "./controls";
+import { formatNumber } from "@/lib/format";
+import { SCENE } from "@/lib/palette";
 
 const SEGMENTS = 48;
 const SEGMENT_HEIGHT = 0.07;
@@ -76,7 +78,7 @@ function Puller({
       <group ref={crucible}>
         <mesh position={[0, MELT_Y - 0.3, 0]}>
           <cylinderGeometry args={[1.25, 1.1, 0.95, 12, 1, true]} />
-          <meshStandardMaterial color="#e2e8f0" transparent opacity={0.35} side={2} depthWrite={false} />
+          <meshStandardMaterial color={SCENE.silver} transparent opacity={0.35} side={2} depthWrite={false} />
         </mesh>
         <mesh position={[0, MELT_Y - 0.37, 0]}>
           <cylinderGeometry args={[1.2, 1.08, 0.74, 12]} />
@@ -92,7 +94,7 @@ function Puller({
       <group ref={ingot}>
         <mesh position={[0, 0.12, 0]}>
           <cylinderGeometry args={[0.1, 0.1, 0.24, 12]} />
-          <meshStandardMaterial color="#c9ced9" metalness={0.7} roughness={0.3} />
+          <meshStandardMaterial color={SCENE.steel} metalness={0.7} roughness={0.3} />
         </mesh>
         <mesh position={[0, 2.2, 0]}>
           <cylinderGeometry args={[0.015, 0.015, 4, 6]} />
@@ -112,9 +114,6 @@ function Puller({
     </group>
   );
 }
-
-const format = (value: number, digits = 0) =>
-  value.toLocaleString("id-ID", { maximumFractionDigits: digits });
 
 function phaseOf(progress: number) {
   const index = progress * SEGMENTS;
@@ -136,11 +135,11 @@ export default function CzochralskiExplorer() {
 
   return (
     <figure className="my-8 overflow-hidden rounded-2xl border border-line bg-surface shadow-sm">
-      <div className="relative aspect-[4/3] w-full bg-[#0b1020] sm:aspect-[16/9]">
+      <div className="relative aspect-[4/3] w-full bg-scene sm:aspect-[16/9]">
         <SceneCanvas
           direction={[0.4, 0.3, 1]}
           distance={9.5}
-          label={`Penarikan kristal Czochralski, tahap ${phase.name}, panjang ingot ${format(length, 1)} meter`}
+          label={`Penarikan kristal Czochralski, tahap ${phase.name}, panjang ingot ${formatNumber(length, 1)} meter`}
         >
           <Puller speed={speed} run={run} instant={reducedMotion} onProgress={setProgress} />
         </SceneCanvas>
@@ -156,15 +155,15 @@ export default function CzochralskiExplorer() {
           max={2}
           step={0.1}
           onChange={setSpeed}
-          display={`${format(speed, 1)} mm/menit`}
+          display={`${formatNumber(speed, 1)} mm/menit`}
         />
         <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           <Stat label="Tahap" value={phase.name} />
-          <Stat label="Diameter badan" value={`${format(diameter(speed))} mm`} />
-          <Stat label="Panjang ingot" value={`${format(length, 2)} m`} />
+          <Stat label="Diameter badan" value={`${formatNumber(diameter(speed), 0)} mm`} />
+          <Stat label="Panjang ingot" value={`${formatNumber(length, 2)} m`} />
           <Stat
             label="Waktu untuk 2 m"
-            value={`${format((INGOT_LENGTH * 1000) / speed / 60)} jam`}
+            value={`${formatNumber((INGOT_LENGTH * 1000) / speed / 60, 0)} jam`}
           />
         </dl>
         <p className="text-sm text-muted">{phase.text}</p>

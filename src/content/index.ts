@@ -1,54 +1,44 @@
-import type { ComponentType } from "react";
-import * as atom from "./atom-dan-elektron";
-import * as devais from "./devais-semikonduktor";
-import * as cvd from "./cvd-dan-ald";
-import * as doping from "./doping";
-import * as ketebalan from "./ketebalan-dan-morfologi";
-import * as proyek from "./proyek-akhir";
-import * as struktur from "./struktur-listrik-optik";
-import * as etching from "./etching";
-import * as fotolitografi from "./fotolitografi";
-import * as oksidasi from "./oksidasi-dan-doping";
-import * as wafer from "./wafer-dan-cleanroom";
-import * as larutan from "./metode-larutan";
-import * as pvd from "./pvd";
-import * as pengantarFilm from "./pengantar-thin-film";
-import * as pertumbuhan from "./pertumbuhan-film";
-import * as sambungan from "./sambungan-pn";
-import * as vakum from "./teknologi-vakum";
-import * as transport from "./transport-muatan";
-import * as kristal from "./ikatan-dan-kristal";
-import * as pembawa from "./pembawa-muatan";
-import * as kuantum from "./kuantum-secukupnya";
-import * as pita from "./pita-energi";
+import type { MDXContent } from "mdx/types";
+import type { QuizQuestion } from "@/components/ui/Quiz";
+
+/**
+ * Frontmatter at the top of every `src/content/<slug>.mdx` file.
+ * `answer` counts from 1, as a reader would ("pilihan ke-2").
+ */
+export type ChapterFrontmatter = {
+  objectives: string[];
+  quiz: {
+    question: string;
+    options: string[];
+    answer: number;
+    explanation: string;
+  }[];
+};
 
 export type ChapterContent = {
   objectives: string[];
-  Body: ComponentType;
+  questions: QuizQuestion[];
+  Body: MDXContent;
 };
 
-/** Written chapters, keyed by slug. Chapters not listed here show a "being written" page. */
-export const chapterContent: Record<string, ChapterContent | undefined> = {
-  "atom-dan-elektron": atom,
-  "ikatan-dan-kristal": kristal,
-  "kuantum-secukupnya": kuantum,
-  "pita-energi": pita,
-  "pembawa-muatan": pembawa,
-  doping,
-  "transport-muatan": transport,
-  "sambungan-pn": sambungan,
-  "devais-semikonduktor": devais,
-  "pengantar-thin-film": pengantarFilm,
-  "teknologi-vakum": vakum,
-  "pertumbuhan-film": pertumbuhan,
-  pvd,
-  "cvd-dan-ald": cvd,
-  "metode-larutan": larutan,
-  "wafer-dan-cleanroom": wafer,
-  "oksidasi-dan-doping": oksidasi,
-  fotolitografi,
-  etching,
-  "ketebalan-dan-morfologi": ketebalan,
-  "struktur-listrik-optik": struktur,
-  "proyek-akhir": proyek,
-};
+/** Converts frontmatter quiz entries to the zero-based form the Quiz component uses. */
+export function toQuestions(quiz: ChapterFrontmatter["quiz"]): QuizQuestion[] {
+  return quiz.map((item) => ({ ...item, answer: item.answer - 1 }));
+}
+
+/**
+ * Loads the text of one chapter. Each chapter is its own module, so a
+ * chapter page only ships the MDX it shows. Every slug in `lib/curriculum.ts`
+ * must have a file (checked by `content.test.ts`).
+ */
+export async function loadChapter(slug: string): Promise<ChapterContent> {
+  const chapter = (await import(`./${slug}.mdx`)) as {
+    default: MDXContent;
+    frontmatter: ChapterFrontmatter;
+  };
+  return {
+    objectives: chapter.frontmatter.objectives,
+    questions: toQuestions(chapter.frontmatter.quiz),
+    Body: chapter.default,
+  };
+}

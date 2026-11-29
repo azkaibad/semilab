@@ -1,0 +1,95 @@
+# Jadwal kuliah yang tampil di /dasbor.
+# Sumber: jadwal resmi Da-Yeh University, Tahun Akademik 115 Semester 1,
+# Two-Year Electrical Engineering Department, Semiconductor Vacuum
+# Processing Specialty Program (English Only), Class 1 of 115.
+#
+# Cara mengedit:
+#   - `jam` adalah nomor jam pelajaran (lihat `sesi` di bawah), misalnya [2, 4]
+#     berarti jam ke-2 sampai ke-4.
+#   - `hari`: senin, selasa, rabu, kamis, jumat, sabtu.
+#   - `jenis`: wajib (Required), pilihan (Selected), atau umum (mata kuliah
+#     umum, ditulis merah di jadwal resmi). Kosongkan kalau tidak tertulis.
+#   - `bab`: slug bab SemiLab yang berhubungan, ditampilkan sebagai materi
+#     persiapan. `npm test` memeriksa bahwa setiap slug ada.
+
+judul: Semester 1 · Tahun Akademik 115 (2026/2027)
+kampus: Da-Yeh University
+program: Semiconductor Vacuum Processing Specialty Program · Class 1 of 115
+zona_waktu: Asia/Taipei
+
+sesi:
+  1: ["08:10", "09:00"]
+  2: ["09:10", "10:00"]
+  3: ["10:10", "11:00"]
+  4: ["11:10", "12:00"]
+  5: ["13:20", "14:10"]
+  6: ["14:20", "15:10"]
+  7: ["15:20", "16:10"]
+  8: ["16:20", "17:10"]
+  9: ["17:10", "18:00"]  # seperti tertulis di jadwal resmi
+
+kelas:
+  - nama: Semiconductor Component Measurement
+    terjemahan: Pengukuran Komponen Semikonduktor
+    dosen: Ou Xinliang
+    ruang: H339
+    jadwal:
+      - { hari: senin, jam: [2, 4] }
+    bab: [ketebalan-dan-morfologi, struktur-listrik-optik]
+
+  - nama: An Introduction to Artificial Intelligence
+    terjemahan: Pengantar Kecerdasan Buatan
+    dosen: Lin Shengyi
+    ruang: H343
+    jenis: pilihan
+    jadwal:
+      - { hari: senin, jam: [5, 7] }
+
+  - nama: Chinese
+    terjemahan: Bahasa Mandarin
+    jenis: umum
+    jadwal:
+      - { hari: selasa, jam: [3, 4] }
+      - { hari: rabu, jam: [5, 6] }
+
+  - nama: Semiconductor Manufacturing Technology
+    terjemahan: Teknologi Manufaktur Semikonduktor
+    dosen: Wong Sai-yung
+    ruang: H340
+    jenis: wajib
+    jadwal:
+      - { hari: selasa, jam: [5, 7] }
+    bab: [wafer-dan-cleanroom, oksidasi-dan-doping, fotolitografi, etching]
+
+  - nama: Vacuum and Thin Film Applications
+    terjemahan: Aplikasi Vakum dan Thin Film
+    dosen: Li Desheng
+    ruang: H343
+    jenis: pilihan
+    jadwal:
+      - { hari: rabu, jam: [2, 4] }
+    bab: [pengantar-thin-film, teknologi-vakum, pertumbuhan-film, pvd, cvd-dan-ald, metode-larutan]
+
+  - nama: Semiconductor Component Physics
+    terjemahan: Fisika Komponen Semikonduktor
+    dosen: Huang Rongxin
+    ruang: H339
+    jenis: wajib
+    jadwal:
+      - { hari: kamis, jam: [2, 4] }
+    bab: [pita-energi, pembawa-muatan, doping, transport-muatan, sambungan-pn, devais-semikonduktor]
+
+  - nama: Technological Development and Human Civilization N1
+    terjemahan: Perkembangan Teknologi dan Peradaban Manusia
+    dosen: Chen Jianxian
+    jenis: umum
+    jadwal:
+      - { hari: kamis, jam: [5, 6] }
+
+  - nama: Practical Project (Part 1)
+    terjemahan: Proyek Praktik (Bagian 1)
+    ruang: H343
+    jenis: wajib
+    jadwal:
+      - { hari: jumat, jam: [5, 7] }
+    bab: [proyek-akhir]

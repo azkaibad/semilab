@@ -1,19 +1,18 @@
 "use client";
 
 import { useState } from "react";
-import { intrinsicDensity, MATERIALS, Scientific } from "@/lib/semiconductor";
+import { Scientific } from "@/lib/format";
+import { intrinsicDensity, SILICON } from "@/lib/physics/carriers";
 import { usePrefersReducedMotion } from "@/lib/progress";
 import {
   CarrierLattice,
-  ELECTRON_COLOR,
-  HOLE_COLOR,
   type DopantKind,
 } from "./CarrierLattice";
 import { FieldArrow } from "./FieldArrow";
 import { SceneCanvas } from "./SceneCanvas";
+import { CARRIER } from "@/lib/palette";
 import { Chip, ControlRow, SceneFrame, Slider, Stat } from "./controls";
 
-const SILICON = MATERIALS[0];
 
 /** Pairs to draw: grows with log(n_i) so the trend is visible. Not to scale. */
 function pairsToDraw(temperature: number) {
@@ -32,13 +31,13 @@ function Legend() {
   return (
     <p className="flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted">
       <span className="flex items-center gap-2">
-        <span className="size-3 rounded-full" style={{ background: ELECTRON_COLOR }} />
+        <span className="size-3 rounded-full" style={{ background: CARRIER.electron }} />
         Elektron bebas
       </span>
       <span className="flex items-center gap-2">
         <span
           className="size-3 rounded-full border-[3px]"
-          style={{ borderColor: HOLE_COLOR }}
+          style={{ borderColor: CARRIER.hole }}
         />
         Hole
       </span>

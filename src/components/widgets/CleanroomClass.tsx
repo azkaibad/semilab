@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { Chip, ControlRow, Stat } from "@/components/three/controls";
+import { formatSignificant } from "@/lib/format";
+import { cleanroomLimit as limit } from "@/lib/physics/processing";
 
 /** ISO 14644-1 classes. `dots` is how many particles are drawn, which is not to scale. */
 const CLASSES = [
@@ -14,12 +16,6 @@ const CLASSES = [
   { iso: 9, old: "Udara ruangan biasa", dots: 300, use: "Kantor, rumah" },
 ];
 
-/** Maximum particles of 0.5 µm and larger per cubic metre. */
-const limit = (iso: number) => 10 ** iso * (0.1 / 0.5) ** 2.08;
-
-const format = (value: number) =>
-  value.toLocaleString("id-ID", { maximumSignificantDigits: 3 });
-
 export function CleanroomClass() {
   const [iso, setIso] = useState(5);
   const current = CLASSES.find((item) => item.iso === iso) ?? CLASSES[2];
@@ -30,7 +26,7 @@ export function CleanroomClass() {
       <svg
         viewBox="0 0 360 150"
         role="img"
-        aria-label={`Udara kelas ISO ${iso}: paling banyak ${format(particles)} partikel berukuran 0,5 mikrometer atau lebih per meter kubik`}
+        aria-label={`Udara kelas ISO ${iso}: paling banyak ${formatSignificant(particles)} partikel berukuran 0,5 mikrometer atau lebih per meter kubik`}
         className="w-full bg-bg"
       >
         <rect x="20" y="14" width="320" height="122" rx="6" fill="none" stroke="var(--line)" />
@@ -54,11 +50,11 @@ export function CleanroomClass() {
           ))}
         </ControlRow>
         <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-          <Stat label="Partikel ≥ 0,5 µm per m³" value={format(particles)} />
+          <Stat label="Partikel ≥ 0,5 µm per m³" value={formatSignificant(particles)} />
           <Stat label="Nama lama" value={<span className="text-sm">{current.old}</span>} />
           <Stat
             label="Dibanding udara biasa"
-            value={iso === 9 ? "sama" : `${format(limit(9) / particles)} kali lebih bersih`}
+            value={iso === 9 ? "sama" : `${formatSignificant(limit(9) / particles)} kali lebih bersih`}
           />
           <Stat label="Dipakai untuk" value={<span className="text-sm">{current.use}</span>} />
         </dl>

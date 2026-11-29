@@ -3,24 +3,36 @@
 import { useSyncExternalStore } from "react";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import {
+  migrate,
+  recordQuiz,
+  recordReading,
+  recordVisit,
+  type ProgressData,
+} from "./progress-model";
 
-type ProgressState = {
-  completed: string[];
-  complete: (slug: string) => void;
+type ProgressState = ProgressData & {
+  visit: (slug: string) => void;
+  read: (slug: string, fraction: number, section?: { id: string; title: string }) => void;
+  quiz: (slug: string, score: number) => void;
 };
 
+/** Learning progress, saved in this browser's localStorage. */
 export const useProgress = create<ProgressState>()(
   persist(
     (set) => ({
-      completed: [],
-      complete: (slug) =>
-        set((state) =>
-          state.completed.includes(slug)
-            ? state
-            : { completed: [...state.completed, slug] },
-        ),
+      chapters: {},
+      activity: {},
+      visit: (slug) => set((state) => recordVisit(state, slug, Date.now())),
+      read: (slug, fraction, section) => set((state) => recordReading(state, slug, fraction, section)),
+      quiz: (slug, score) => set((state) => recordQuiz(state, slug, score, Date.now())),
     }),
-    { name: "semilab-progress" },
+    {
+      name: "semilab-progress",
+      version: 2,
+      migrate: (persisted, version) => migrate(persisted, version),
+      partialize: ({ chapters, lastSlug, activity }) => ({ chapters, lastSlug, activity }),
+    },
   ),
 );
 

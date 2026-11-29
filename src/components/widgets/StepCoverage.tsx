@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Chip, ControlRow, Stat } from "@/components/three/controls";
+import { SCENE } from "@/lib/palette";
 
 type Profile = {
   id: string;
@@ -92,7 +93,7 @@ export function StepCoverage({ methods }: { methods: string[] }) {
       >
         <path
           d={`M20,${SURFACE} H${LEFT} V${FLOOR} H${RIGHT} V${SURFACE} H340 V184 H20 Z`}
-          fill="#475569"
+          fill={SCENE.slate}
         />
         <g fill="var(--warm)">
           <rect x="20" y={top} width={LEFT - 20} height={THICKNESS} />
@@ -114,10 +115,10 @@ export function StepCoverage({ methods }: { methods: string[] }) {
         <text x="60" y={top - 6} fontSize="9" fill="var(--warm)" fontWeight="700">
           film
         </text>
-        <text x="60" y="178" fontSize="9" fill="#cbd5e1">
+        <text x="60" y="178" fontSize="9" fill={SCENE.slateLight}>
           substrat
         </text>
-        <text x="180" y="178" textAnchor="middle" fontSize="9" fill="#cbd5e1">
+        <text x="180" y="178" textAnchor="middle" fontSize="9" fill={SCENE.slateLight}>
           parit
         </text>
       </svg>

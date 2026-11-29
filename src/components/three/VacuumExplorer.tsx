@@ -5,10 +5,17 @@ import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import type { Vec3 } from "@/lib/lattice";
 import { usePrefersReducedMotion } from "@/lib/progress";
-import { Scientific } from "@/lib/semiconductor";
+import { Scientific, formatNumber } from "@/lib/format";
 import { SceneCanvas } from "./SceneCanvas";
 import { TextSprite } from "./TextSprite";
 import { Slider, Stat } from "./controls";
+import {
+  gasDensity,
+  MBAR_TO_TORR,
+  meanFreePath,
+  monolayerTime,
+} from "@/lib/physics/processing";
+import { SCENE } from "@/lib/palette";
 
 const HX = 1.7;
 const HY = 1.4;
@@ -130,11 +137,11 @@ function Chamber({
       </lineSegments>
       <mesh position={[0, HY - 0.04, 0]}>
         <boxGeometry args={[SUBSTRATE[0] * 2, 0.08, SUBSTRATE[2] * 2]} />
-        <meshStandardMaterial color="#aab4d4" metalness={0.4} roughness={0.4} />
+        <meshStandardMaterial color={SCENE.wafer} metalness={0.4} roughness={0.4} />
       </mesh>
       <mesh position={[0, -HY + 0.1, 0]}>
         <cylinderGeometry args={[0.3, 0.22, 0.2, 24]} />
-        <meshStandardMaterial color="#f5a524" emissive="#f5a524" emissiveIntensity={0.5} />
+        <meshStandardMaterial color={SCENE.amber} emissive={SCENE.amber} emissiveIntensity={0.5} />
       </mesh>
       <group ref={gasGroup}>
         {Array.from({ length: MAX_GAS }, (_, i) => (
@@ -148,12 +155,12 @@ function Chamber({
         {Array.from({ length: VAPOUR }, (_, i) => (
           <mesh key={i}>
             <sphereGeometry args={[0.055, 12, 12]} />
-            <meshBasicMaterial color="#f5a524" toneMapped={false} />
+            <meshBasicMaterial color={SCENE.amber} toneMapped={false} />
           </mesh>
         ))}
       </group>
-      <TextSprite text="substrat" position={[0, HY + 0.3, 0]} height={0.26} color="#aab4d4" />
-      <TextSprite text="sumber uap" position={[0, -HY - 0.3, 0]} height={0.26} color="#f5a524" />
+      <TextSprite text="substrat" position={[0, HY + 0.3, 0]} height={0.26} color={SCENE.wafer} />
+      <TextSprite text="sumber uap" position={[0, -HY - 0.3, 0]} height={0.26} color={SCENE.amber} />
     </group>
   );
 }
@@ -200,10 +207,10 @@ function RangeChart({ exponent }: { exponent: number }) {
         POMPA
       </text>
       {PUMPS.map(([label, high, low], i) => row(label, high, low, 24 + i * 13, "var(--accent)"))}
-      <text x="8" y="124" fontSize="8.5" fontWeight="700" fill="#34d399">
+      <text x="8" y="124" fontSize="8.5" fontWeight="700" fill={SCENE.green}>
         ALAT UKUR
       </text>
-      {GAUGES.map(([label, high, low], i) => row(label, high, low, 136 + i * 13, "#34d399"))}
+      {GAUGES.map(([label, high, low], i) => row(label, high, low, 136 + i * 13, SCENE.green))}
       <line x1={x(exponent)} x2={x(exponent)} y1="14" y2="180" stroke="var(--warm)" strokeWidth="1.5" />
       {[3, 0, -3, -6, -9].map((e) => (
         <text key={e} x={x(e)} y="192" textAnchor="middle" fontSize="8" fill="var(--muted)">
@@ -220,13 +227,10 @@ function RangeChart({ exponent }: { exponent: number }) {
   );
 }
 
-const format = (value: number, digits = 1) =>
-  value.toLocaleString("id-ID", { maximumFractionDigits: digits });
-
 function pick(value: number, units: [number, string][]) {
   const [scale, unit] = units.find(([s]) => value >= s) ?? units[units.length - 1];
   const scaled = value / scale;
-  return `${format(scaled, scaled < 10 ? 1 : 0)} ${unit}`;
+  return `${formatNumber(scaled, scaled < 10 ? 1 : 0)} ${unit}`;
 }
 
 const formatLength = (metres: number) =>
@@ -256,10 +260,9 @@ export default function VacuumExplorer() {
   const reducedMotion = usePrefersReducedMotion();
 
   const pressure = 10 ** exponent;
-  // Air at 300 K: mean free path in cm is about 6.6e-3 divided by pressure in mbar.
-  const freePathCm = 6.6e-3 / pressure;
-  const density = (pressure * 100) / (1.381e-23 * 300) / 1e6;
-  const monolayer = 3.5e-6 / pressure;
+  const freePathCm = meanFreePath(pressure);
+  const density = gasDensity(pressure);
+  const monolayer = monolayerTime(pressure);
   const regime =
     exponent > 0
       ? "Vakum kasar"
@@ -271,11 +274,11 @@ export default function VacuumExplorer() {
 
   return (
     <figure className="my-8 overflow-hidden rounded-2xl border border-line bg-surface shadow-sm">
-      <div className="relative aspect-[4/3] w-full bg-[#0b1020] sm:aspect-[16/9]">
+      <div className="relative aspect-[4/3] w-full bg-scene sm:aspect-[16/9]">
         <SceneCanvas
           direction={[0.45, 0.25, 1]}
           distance={8.2}
-          label={`Ruang vakum pada tekanan 10 pangkat ${format(exponent)} milibar, ${regime}`}
+          label={`Ruang vakum pada tekanan 10 pangkat ${formatNumber(exponent, 1)} milibar, ${regime}`}
         >
           <Chamber
             gasCount={Math.round(3 + ((exponent + 10) / 13) * (MAX_GAS - 3))}
@@ -311,7 +314,7 @@ export default function VacuumExplorer() {
             label="Dalam satuan lain"
             value={
               <span className="text-sm">
-                <Scientific value={pressure * 100} /> Pa · <Scientific value={pressure * 0.75} /> Torr
+                <Scientific value={pressure * 100} /> Pa · <Scientific value={pressure * MBAR_TO_TORR} /> Torr
               </span>
             }
           />
@@ -327,7 +330,7 @@ export default function VacuumExplorer() {
           <Stat label="Permukaan tertutup gas dalam" value={formatTime(monolayer)} />
           <Stat
             label="Atom uap sampai ke substrat"
-            value={reducedMotion ? "—" : `${format(arrival * 100, 0)}%`}
+            value={reducedMotion ? "—" : `${formatNumber(arrival * 100, 0)}%`}
           />
         </dl>
         <p className="flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted">

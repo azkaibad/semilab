@@ -2,20 +2,13 @@
 
 import { useState } from "react";
 import { Chip, ControlRow, Slider, Stat } from "@/components/three/controls";
-import {
-  fermi,
-  intrinsicDensity,
-  K_B,
-  MATERIALS,
-  Scientific,
-} from "@/lib/semiconductor";
+import { formatNumber, Scientific } from "@/lib/format";
+import { fermi, intrinsicDensity, MATERIALS } from "@/lib/physics/carriers";
+import { thermalEnergy } from "@/lib/physics/constants";
 
 const E_MIN = -0.4;
 const E_MAX = 1.85;
 const y = (energy: number) => 200 - ((energy - E_MIN) / (E_MAX - E_MIN)) * 185;
-
-const format = (value: number, digits = 3) =>
-  value.toLocaleString("id-ID", { maximumFractionDigits: digits });
 
 export function FermiWidget() {
   const [name, setName] = useState("Silikon");
@@ -85,8 +78,8 @@ export function FermiWidget() {
           display={`${temperature} K (${temperature - 273} °C)`}
         />
         <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-          <Stat label="Celah pita" value={`${format(material.gap, 2)} eV`} />
-          <Stat label="Energi termal kT" value={`${format(K_B * temperature)} eV`} />
+          <Stat label="Celah pita" value={`${formatNumber(material.gap, 2)} eV`} />
+          <Stat label="Energi termal kT" value={`${formatNumber(thermalEnergy(temperature), 3)} eV`} />
           <Stat
             label="Elektron bebas = hole"
             value={

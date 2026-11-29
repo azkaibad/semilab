@@ -2,39 +2,39 @@
 
 import { useState } from "react";
 import { Chip, ControlRow, Slider, Stat } from "@/components/three/controls";
+import { formatNumber } from "@/lib/format";
+import { SCENE } from "@/lib/palette";
+import { kanayaOkayamaRange } from "@/lib/physics/characterization";
 
-/** Kanaya-Okayama range in µm is `factor · E^1.67` with E in keV. */
+/** Atomic mass (g/mol), atomic number and density (g/cm³) for the Kanaya–Okayama range. */
 const MATERIALS = [
-  { label: "Silikon", factor: 0.0318 },
-  { label: "Emas", factor: 0.00577 },
+  { label: "Silikon", mass: 28.09, z: 14, density: 2.33 },
+  { label: "Emas", mass: 196.97, z: 79, density: 19.3 },
 ];
 
 const SIGNALS = [
   {
     label: "Elektron sekunder",
     depth: 0.06,
-    color: "#5ad1ff",
+    color: SCENE.cyan,
     text: "Elektron berenergi rendah yang terlepas dari atom sampel. Hanya yang berasal dari beberapa nanometer teratas yang bisa keluar, jadi sinyal ini memberi gambar bentuk permukaan yang paling tajam.",
   },
   {
     label: "Elektron terhambur balik",
     depth: 0.45,
-    color: "#34d399",
+    color: SCENE.green,
     text: "Elektron dari berkas yang terpantul oleh inti atom. Atom berat memantulkan lebih banyak, sehingga daerah dengan unsur berat tampak lebih terang. Sinyal ini menunjukkan beda komposisi.",
   },
   {
     label: "Sinar-X",
     depth: 1,
-    color: "#f5a524",
+    color: SCENE.amber,
     text: "Tiap unsur memancarkan sinar-X dengan energi yang khas. Dengan mengukur energinya (EDS), unsur-unsur di dalam sampel bisa dikenali. Sinyal ini berasal dari seluruh volume interaksi, sehingga ketajamannya paling rendah.",
   },
 ];
 
 const TOP = 44;
 const MAX_DRAWN = 128;
-
-const format = (value: number, digits = 2) =>
-  value.toLocaleString("id-ID", { maximumFractionDigits: digits });
 
 function teardrop(depth: number) {
   const width = depth * 0.6;
@@ -49,9 +49,9 @@ export function SemInteraction() {
   const [voltage, setVoltage] = useState(10);
   const [signal, setSignal] = useState(0);
 
-  const { factor } = MATERIALS[material];
-  const range = factor * voltage ** 1.67;
-  const largest = factor * 30 ** 1.67;
+  const { mass, z, density } = MATERIALS[material];
+  const range = kanayaOkayamaRange(mass, z, density, voltage);
+  const largest = kanayaOkayamaRange(mass, z, density, 30);
   // Square-root scale keeps the small volumes at low voltage visible.
   const drawn = 10 + Math.sqrt(range / largest) * (MAX_DRAWN - 10);
 
@@ -60,10 +60,10 @@ export function SemInteraction() {
       <svg
         viewBox="0 0 360 190"
         role="img"
-        aria-label={`Volume interaksi berkas elektron ${voltage} kilovolt di dalam ${MATERIALS[material].label}, sedalam ${format(range)} mikrometer`}
+        aria-label={`Volume interaksi berkas elektron ${voltage} kilovolt di dalam ${MATERIALS[material].label}, sedalam ${formatNumber(range, 2)} mikrometer`}
         className="w-full bg-bg"
       >
-        <rect x="20" y={TOP} width="320" height="140" fill="#475569" />
+        <rect x="20" y={TOP} width="320" height="140" fill={SCENE.slate} />
         {SIGNALS.map((item, i) => (
           <path
             key={item.label}
@@ -72,16 +72,16 @@ export function SemInteraction() {
             opacity={i === signal ? 0.9 : 0.22}
           />
         )).reverse()}
-        <line x1="180" x2="180" y1="6" y2={TOP} stroke="#f8fafc" strokeWidth="2.5" />
+        <line x1="180" x2="180" y1="6" y2={TOP} stroke={SCENE.white} strokeWidth="2.5" />
         <text x="188" y="18" fontSize="9" fill="var(--ink)">
           berkas elektron {voltage} kV
         </text>
-        <text x="28" y={TOP + 14} fontSize="9" fill="#e2e8f0">
+        <text x="28" y={TOP + 14} fontSize="9" fill={SCENE.silver}>
           sampel
         </text>
-        <line x1="300" x2="300" y1={TOP} y2={TOP + drawn} stroke="#e2e8f0" strokeWidth="1" />
-        <text x="306" y={TOP + drawn / 2 + 3} fontSize="9" fill="#e2e8f0">
-          {format(range)} µm
+        <line x1="300" x2="300" y1={TOP} y2={TOP + drawn} stroke={SCENE.silver} strokeWidth="1" />
+        <text x="306" y={TOP + drawn / 2 + 3} fontSize="9" fill={SCENE.silver}>
+          {formatNumber(range, 2)} µm
         </text>
       </svg>
       <div className="space-y-4 p-4 sm:p-5">
@@ -109,14 +109,14 @@ export function SemInteraction() {
           ))}
         </ControlRow>
         <dl className="grid grid-cols-2 gap-2">
-          <Stat label="Kedalaman jangkauan elektron" value={`${format(range)} µm`} />
+          <Stat label="Kedalaman jangkauan elektron" value={`${formatNumber(range, 2)} µm`} />
           <Stat
             label="Asal sinyal yang dipilih"
             value={
               <span className="text-sm">
                 {signal === 0
                   ? "Beberapa nm teratas"
-                  : `Sampai sekitar ${format(range * SIGNALS[signal].depth)} µm`}
+                  : `Sampai sekitar ${formatNumber(range * SIGNALS[signal].depth, 2)} µm`}
               </span>
             }
           />

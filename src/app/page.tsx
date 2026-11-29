@@ -1,54 +1,38 @@
 import Link from "next/link";
 import { HeroLattice } from "@/components/three/lazy";
-import { DoneBadge, ProgressSummary } from "@/components/ui/ProgressBits";
+import {
+  ChapterBadge,
+  ChapterCardBar,
+  ChapterCardCta,
+  ContinueCard,
+  ProgressSummary,
+} from "@/components/ui/ProgressBits";
 import { chapters, parts, type Chapter } from "@/lib/curriculum";
 
 function ChapterCard({ chapter }: { chapter: Chapter }) {
-  const body = (
-    <>
-      <div className="flex items-center justify-between gap-2">
-        <span className="text-xs font-semibold uppercase tracking-wide text-muted">
-          Bab {chapter.number}
-        </span>
-        {chapter.available ? (
-          <DoneBadge slug={chapter.slug} />
-        ) : (
-          <span className="rounded-full border border-line px-2 py-0.5 text-xs text-muted">
-            Segera
-          </span>
-        )}
-      </div>
-      <h3 className="mt-2 text-lg font-semibold">{chapter.title}</h3>
-      <p className="mt-1 text-sm text-muted">{chapter.summary}</p>
-      {chapter.available && (
-        <p className="mt-4 text-sm font-medium text-accent">
-          Mulai belajar{chapter.minutes ? ` · ${chapter.minutes} menit` : ""}
-        </p>
-      )}
-    </>
-  );
-
-  const base = "block h-full rounded-2xl border p-5 transition-colors";
-
   return (
     <li>
       <Link
         href={`/bab/${chapter.slug}`}
-        className={
-          chapter.available
-            ? `${base} border-line bg-surface hover:border-accent`
-            : `${base} border-dashed border-line hover:border-muted`
-        }
+        className="block h-full rounded-2xl border border-line bg-surface p-5 transition-colors hover:border-accent"
       >
-        {body}
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-xs font-semibold uppercase tracking-wide text-muted">
+            Bab {chapter.number}
+          </span>
+          <ChapterBadge slug={chapter.slug} />
+        </div>
+        <h3 className="mt-2 text-lg font-semibold">{chapter.title}</h3>
+        <p className="mt-1 text-sm text-muted">{chapter.summary}</p>
+        <ChapterCardCta slug={chapter.slug} minutes={chapter.minutes} />
+        <ChapterCardBar slug={chapter.slug} />
       </Link>
     </li>
   );
 }
 
 export default function HomePage() {
-  const available = chapters.filter((chapter) => chapter.available);
-  const first = available[0];
+  const first = chapters[0];
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
@@ -80,15 +64,15 @@ export default function HomePage() {
             </Link>
           </div>
         </div>
-        <div className="aspect-square w-full overflow-hidden rounded-3xl border border-line bg-[#0b1020] md:aspect-[5/4]">
+        <div className="aspect-square w-full overflow-hidden rounded-3xl border border-line bg-scene md:aspect-[5/4]">
           <HeroLattice />
         </div>
       </section>
 
-      <ProgressSummary
-        availableSlugs={available.map((chapter) => chapter.slug)}
-        total={chapters.length}
+      <ContinueCard
+        chapters={chapters.map(({ slug, number, title }) => ({ slug, number, title }))}
       />
+      <ProgressSummary slugs={chapters.map((chapter) => chapter.slug)} />
 
       <div id="kurikulum" className="scroll-mt-20 pb-16">
         {parts.map((part) => (

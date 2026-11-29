@@ -23,12 +23,22 @@ jobs:
         with:
           node-version: 22
           cache: npm
+      - id: pages
+        uses: actions/configure-pages@v5
       - run: npm ci
       - run: npm run lint
+      - run: npm test
       - run: npm run build
         env:
-          # The site is served from https://<user>.github.io/<repo>/.
-          PAGES_BASE_PATH: /${{ github.event.repository.name }}
+          # Where GitHub Pages serves the site, e.g. /<repo> and
+          # https://<user>.github.io/<repo>. Used for links, the sitemap,
+          # and social preview images.
+          PAGES_BASE_PATH: ${{ steps.pages.outputs.base_path }}
+          SITE_URL: ${{ steps.pages.outputs.base_url }}
+          # Accounts (optional). Repository secrets; leave unset to build
+          # the site without sign-in. Public values: RLS protects the data.
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: out

@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { Chip, ControlRow, Stat } from "@/components/three/controls";
+import { formatNumber } from "@/lib/format";
+import { photonWavelength } from "@/lib/physics/characterization";
 
 const MATERIALS = [
   { name: "GaAs", gap: 1.42, use: "Remote TV, sensor jarak" },
@@ -27,23 +29,20 @@ function wavelengthToColor(nm: number) {
   return `rgb(${channel(r)}, ${channel(g)}, ${channel(b)})`;
 }
 
-const format = (value: number, digits = 2) =>
-  value.toLocaleString("id-ID", { maximumFractionDigits: digits });
-
 export function LedColor() {
   const [name, setName] = useState("InGaN (biru)");
   const material = MATERIALS.find((m) => m.name === name) ?? MATERIALS[4];
-  const wavelength = 1240 / material.gap;
+  const wavelength = photonWavelength(material.gap);
   const visible = wavelength >= 380 && wavelength <= 750;
   const color = visible ? wavelengthToColor(wavelength) : "transparent";
   const range = wavelength < 380 ? "Ultraungu, tidak terlihat" : wavelength > 750 ? "Inframerah, tidak terlihat" : "Cahaya tampak";
 
   return (
     <figure className="my-8 overflow-hidden rounded-2xl border border-line bg-surface shadow-sm">
-      <div className="grid place-items-center bg-[#0b1020] py-10">
+      <div className="grid place-items-center bg-scene py-10">
         <div
           role="img"
-          aria-label={`Cahaya LED ${material.name}: ${range}, ${format(wavelength, 0)} nanometer`}
+          aria-label={`Cahaya LED ${material.name}: ${range}, ${formatNumber(wavelength, 0)} nanometer`}
           className="grid size-28 place-items-center rounded-full border border-white/25 text-center text-xs text-white/70"
           style={{
             background: color,
@@ -62,10 +61,10 @@ export function LedColor() {
           ))}
         </ControlRow>
         <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-          <Stat label="Celah pita" value={`${format(material.gap)} eV`} />
-          <Stat label="Panjang gelombang" value={`${format(wavelength, 0)} nm`} />
+          <Stat label="Celah pita" value={`${formatNumber(material.gap, 2)} eV`} />
+          <Stat label="Panjang gelombang" value={`${formatNumber(wavelength, 0)} nm`} />
           <Stat label="Jenis cahaya" value={<span className="text-sm">{range}</span>} />
-          <Stat label="Tegangan maju kira-kira" value={`${format(material.gap, 1)} V`} />
+          <Stat label="Tegangan maju kira-kira" value={`${formatNumber(material.gap, 1)} V`} />
         </dl>
         <p className="text-sm text-muted">Dipakai untuk: {material.use}.</p>
       </div>

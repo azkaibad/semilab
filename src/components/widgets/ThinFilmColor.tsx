@@ -3,23 +3,8 @@
 import { useState } from "react";
 import { Slider, Stat } from "@/components/three/controls";
 import { spectrumToColor } from "@/lib/color";
-
-const N_OXIDE = 1.46;
-const N_SILICON = 3.9;
-
-/** Reflectance of an oxide film on silicon at normal incidence, ignoring absorption. */
-function reflectance(thickness: number, nm: number) {
-  const top = (1 - N_OXIDE) / (1 + N_OXIDE);
-  const bottom = (N_OXIDE - N_SILICON) / (N_OXIDE + N_SILICON);
-  const phase = (4 * Math.PI * N_OXIDE * thickness) / nm;
-  const cos = Math.cos(phase);
-  const numerator = top * top + bottom * bottom + 2 * top * bottom * cos;
-  const denominator = 1 + top * top * bottom * bottom + 2 * top * bottom * cos;
-  return numerator / denominator;
-}
-
-const format = (value: number, digits = 0) =>
-  value.toLocaleString("id-ID", { maximumFractionDigits: digits });
+import { formatNumber } from "@/lib/format";
+import { filmReflectance as reflectance, N_OXIDE } from "@/lib/physics/characterization";
 
 export function ThinFilmColor() {
   const [thickness, setThickness] = useState(100);
@@ -68,7 +53,7 @@ export function ThinFilmColor() {
         </text>
         {[0, 0.25, 0.5].map((value) => (
           <text key={value} x="38" y={y(value) + 3} textAnchor="end" fontSize="9" fill="var(--muted)">
-            {format(value * 100)}%
+            {formatNumber(value * 100, 0)}%
           </text>
         ))}
         <text x="48" y="12" fontSize="9" fill="var(--muted)">
@@ -98,7 +83,7 @@ export function ThinFilmColor() {
             }
           />
           <Stat label="Puncak di cahaya tampak" value={`${peaks}`} />
-          <Stat label="Tebal optik (n × d)" value={`${format(N_OXIDE * thickness)} nm`} />
+          <Stat label="Tebal optik (n × d)" value={`${formatNumber(N_OXIDE * thickness, 0)} nm`} />
         </dl>
       </div>
       <figcaption className="border-t border-line px-4 py-3 text-sm text-muted sm:px-5">

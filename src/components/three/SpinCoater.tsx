@@ -6,18 +6,20 @@ import type * as THREE from "three";
 import { usePrefersReducedMotion } from "@/lib/progress";
 import { SceneCanvas } from "./SceneCanvas";
 import { Chip, ControlRow, Slider, Stat } from "./controls";
+import { formatNumber } from "@/lib/format";
+import { SCENE } from "@/lib/palette";
+import { spinCoatThickness as thickness } from "@/lib/physics/processing";
 
 const WAFER_RADIUS = 1.5;
 const RPM_MIN = 500;
 const RPM_MAX = 6000;
 
-/** Thickness in nm is `factor / sqrt(rpm)`. */
+/** Liquid viscosity sets `factor` in thickness (nm) = factor / √rpm. */
 const LIQUIDS = [
   { label: "Encer", factor: 30000 },
   { label: "Sedang", factor: 63000 },
   { label: "Kental", factor: 160000 },
 ];
-const thickness = (factor: number, rpm: number) => factor / Math.sqrt(rpm);
 
 type Phase = "Teteskan" | "Menyebar" | "Menipis" | "Selesai";
 
@@ -89,7 +91,7 @@ function Coater({
       <group ref={spinner}>
         <mesh position={[0, -0.16, 0]}>
           <cylinderGeometry args={[0.6, 0.5, 0.26, 32]} />
-          <meshStandardMaterial color="#c9ced9" metalness={0.7} roughness={0.3} />
+          <meshStandardMaterial color={SCENE.steel} metalness={0.7} roughness={0.3} />
         </mesh>
         <mesh>
           <cylinderGeometry args={[WAFER_RADIUS, WAFER_RADIUS, 0.05, 64]} />
@@ -98,11 +100,11 @@ function Coater({
         {/* A mark near the edge so the rotation is visible. */}
         <mesh position={[WAFER_RADIUS - 0.2, 0.03, 0]}>
           <boxGeometry args={[0.3, 0.012, 0.08]} />
-          <meshBasicMaterial color="#f8fafc" toneMapped={false} />
+          <meshBasicMaterial color={SCENE.white} toneMapped={false} />
         </mesh>
         <mesh ref={liquid} position={[0, 0.14, 0]} scale={[0.35, 0.22, 0.35]}>
           <cylinderGeometry args={[1, 1, 1, 64]} />
-          <meshStandardMaterial color="#f5a524" transparent opacity={0.8} roughness={0.2} />
+          <meshStandardMaterial color={SCENE.amber} transparent opacity={0.8} roughness={0.2} />
         </mesh>
       </group>
     </group>
@@ -164,9 +166,6 @@ function ThicknessPlot({ rpm, selected }: { rpm: number; selected: number }) {
   );
 }
 
-const format = (value: number, digits = 0) =>
-  value.toLocaleString("id-ID", { maximumFractionDigits: digits });
-
 export default function SpinCoater() {
   const [rpm, setRpm] = useState(3000);
   const [liquid, setLiquid] = useState(1);
@@ -181,7 +180,7 @@ export default function SpinCoater() {
   return (
     <figure className="my-8 overflow-hidden rounded-2xl border border-line bg-surface shadow-sm">
       <div className="grid sm:grid-cols-5">
-        <div className="relative aspect-[4/3] bg-[#0b1020] sm:col-span-3">
+        <div className="relative aspect-[4/3] bg-scene sm:col-span-3">
           <SceneCanvas
             direction={[0.5, 0.6, 1]}
             distance={7.5}
@@ -212,7 +211,7 @@ export default function SpinCoater() {
           max={RPM_MAX}
           step={100}
           onChange={setRpm}
-          display={`${format(rpm)} rpm`}
+          display={`${formatNumber(rpm, 0)} rpm`}
         />
         <ControlRow label="Kekentalan">
           {LIQUIDS.map((item, i) => (
@@ -225,9 +224,9 @@ export default function SpinCoater() {
           <Stat label="Tahap" value={phase} />
           <Stat
             label="Tebal akhir"
-            value={nm >= 1000 ? `${format(nm / 1000, 2)} µm` : `${format(nm)} nm`}
+            value={nm >= 1000 ? `${formatNumber(nm / 1000, 2)} µm` : `${formatNumber(nm, 0)} nm`}
           />
-          <Stat label="Kecepatan tepi wafer 100 mm" value={`${format(edgeSpeed)} km/jam`} />
+          <Stat label="Kecepatan tepi wafer 100 mm" value={`${formatNumber(edgeSpeed, 0)} km/jam`} />
         </dl>
         <p className="text-sm text-muted">{PHASE_TEXT[phase]}</p>
         <button

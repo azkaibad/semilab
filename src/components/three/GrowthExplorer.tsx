@@ -6,6 +6,8 @@ import * as THREE from "three";
 import { usePrefersReducedMotion } from "@/lib/progress";
 import { SceneCanvas } from "./SceneCanvas";
 import { Chip, ControlRow, Slider, Stat } from "./controls";
+import { formatNumber } from "@/lib/format";
+import { SCENE } from "@/lib/palette";
 
 const N = 18;
 const SPACING = 0.3;
@@ -15,7 +17,7 @@ const ATOMS_PER_SECOND = 150;
 /** Thickness of the wetting layer in Stranski-Krastanov growth. */
 const WETTING = 2;
 const LATERAL_BOND = 0.8;
-const LAYER_COLORS = ["#8296ff", "#5ad1ff", "#34d399", "#f5a524", "#f472b6", "#f8fafc"];
+const LAYER_COLORS = [SCENE.indigo, SCENE.cyan, SCENE.green, SCENE.amber, SCENE.pink, SCENE.white];
 
 type Mode = "fm" | "vw" | "sk";
 
@@ -184,9 +186,6 @@ function Film({
   );
 }
 
-const format = (value: number, digits = 1) =>
-  value.toLocaleString("id-ID", { maximumFractionDigits: digits });
-
 export default function GrowthExplorer() {
   const [mode, setMode] = useState<Mode>("fm");
   const [temperature, setTemperature] = useState(0.7);
@@ -198,11 +197,11 @@ export default function GrowthExplorer() {
 
   return (
     <figure className="my-8 overflow-hidden rounded-2xl border border-line bg-surface shadow-sm">
-      <div className="relative aspect-[4/3] w-full bg-[#0b1020] sm:aspect-[16/9]">
+      <div className="relative aspect-[4/3] w-full bg-scene sm:aspect-[16/9]">
         <SceneCanvas
           direction={[0.7, 0.75, 1]}
           distance={9.5}
-          label={`Pertumbuhan film mode ${current.label}: ${format(stats.layers)} lapis, ${stats.covered} persen substrat tertutup`}
+          label={`Pertumbuhan film mode ${current.label}: ${formatNumber(stats.layers, 1)} lapis, ${stats.covered} persen substrat tertutup`}
         >
           <Film
             mode={mode}
@@ -236,9 +235,9 @@ export default function GrowthExplorer() {
           display={temperature < 0.3 ? "Rendah" : temperature < 0.65 ? "Sedang" : "Tinggi"}
         />
         <dl className="grid grid-cols-3 gap-2">
-          <Stat label="Tebal rata-rata" value={`${format(stats.layers)} lapis`} />
+          <Stat label="Tebal rata-rata" value={`${formatNumber(stats.layers, 1)} lapis`} />
           <Stat label="Substrat tertutup" value={`${stats.covered}%`} />
-          <Stat label="Kekasaran" value={`${format(stats.roughness, 2)} lapis`} />
+          <Stat label="Kekasaran" value={`${formatNumber(stats.roughness, 2)} lapis`} />
         </dl>
         <p className="text-sm text-muted">{current.text}</p>
         <div className="flex flex-wrap gap-2">

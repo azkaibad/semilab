@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { Chip, ControlRow, Slider, Stat } from "@/components/three/controls";
+import { formatNumber } from "@/lib/format";
+import { depthOfFocus, rayleighResolution } from "@/lib/physics/processing";
 
 const SOURCES = [
   { name: "g-line", wavelength: 436, maxNa: 0.6, note: "Lampu merkuri. Dipakai sampai sekitar 1990." },
@@ -12,9 +14,6 @@ const SOURCES = [
   { name: "EUV", wavelength: 13.5, maxNa: 0.33, note: "Ultraungu ekstrem. Semua optiknya cermin dan seluruh lintasan cahayanya di dalam vakum." },
 ];
 
-const format = (value: number, digits = 0) =>
-  value.toLocaleString("id-ID", { maximumFractionDigits: digits });
-
 export function ResolutionCalculator() {
   const [index, setIndex] = useState(1);
   const [aperture, setAperture] = useState(0.5);
@@ -22,8 +21,8 @@ export function ResolutionCalculator() {
   const source = SOURCES[index];
   const na = Math.min(aperture, source.maxNa);
 
-  const resolution = (factor * source.wavelength) / na;
-  const focus = (0.5 * source.wavelength) / (na * na);
+  const resolution = rayleighResolution(factor, source.wavelength, na);
+  const focus = depthOfFocus(source.wavelength, na);
   // Line width on a log scale, from 5 nm to 1000 nm.
   const drawn = 3 + (Math.log10(Math.max(resolution, 5) / 5) / Math.log10(200)) * 26;
 
@@ -32,14 +31,14 @@ export function ResolutionCalculator() {
       <svg
         viewBox="0 0 360 110"
         role="img"
-        aria-label={`Garis terkecil yang bisa dicetak selebar ${format(resolution)} nanometer`}
+        aria-label={`Garis terkecil yang bisa dicetak selebar ${formatNumber(resolution, 0)} nanometer`}
         className="w-full bg-bg"
       >
         {Array.from({ length: Math.floor(300 / (drawn * 2)) }, (_, i) => (
           <rect key={i} x={30 + i * drawn * 2} y="24" width={drawn} height="56" fill="var(--accent)" />
         ))}
         <text x="180" y="100" textAnchor="middle" fontSize="9" fill="var(--muted)">
-          garis dan celah terkecil: {format(resolution, resolution < 20 ? 1 : 0)} nm (lebar digambar pada skala logaritmik)
+          garis dan celah terkecil: {formatNumber(resolution, resolution < 20 ? 1 : 0)} nm (lebar digambar pada skala logaritmik)
         </text>
       </svg>
       <div className="space-y-4 p-4 sm:p-5">
@@ -57,7 +56,7 @@ export function ResolutionCalculator() {
           max={source.maxNa}
           step={0.01}
           onChange={setAperture}
-          display={format(na, 2)}
+          display={formatNumber(na, 2)}
         />
         <Slider
           label="Faktor proses k₁"
@@ -66,12 +65,12 @@ export function ResolutionCalculator() {
           max={0.8}
           step={0.01}
           onChange={setFactor}
-          display={format(factor, 2)}
+          display={formatNumber(factor, 2)}
         />
         <dl className="grid grid-cols-3 gap-2">
-          <Stat label="Panjang gelombang" value={`${format(source.wavelength, 1)} nm`} />
-          <Stat label="Garis terkecil" value={`${format(resolution, resolution < 20 ? 1 : 0)} nm`} />
-          <Stat label="Kedalaman fokus" value={`${format(focus)} nm`} />
+          <Stat label="Panjang gelombang" value={`${formatNumber(source.wavelength, 1)} nm`} />
+          <Stat label="Garis terkecil" value={`${formatNumber(resolution, resolution < 20 ? 1 : 0)} nm`} />
+          <Stat label="Kedalaman fokus" value={`${formatNumber(focus, 0)} nm`} />
         </dl>
         <p className="text-sm text-muted">{source.note}</p>
       </div>
